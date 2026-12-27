@@ -38,7 +38,7 @@ app.post("/api/chat", async (req, res) => {
     }
 
     // OpenRouter by default (OpenAI-compatible). Override with env if needed.
-    const base = process.env.AI_BASE_URL || "https://openrouter.ai/api/v1";
+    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";
     const model = process.env.AI_MODEL || "openai/gpt-4o-mini";
     const keyHeader = key;
 
