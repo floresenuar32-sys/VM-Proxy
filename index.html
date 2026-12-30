@@ -297,7 +297,7 @@ svg{vertical-align:middle;flex:none}
     <div class="tiles">
       <div class="tile t-movies" data-app="movies"><span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg></span><div><h3>Movies</h3><p>1Flex · Populares y recomendadas</p></div></div>
       <div class="tile t-games" data-app="games"><span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6.5" width="19" height="11" rx="5.5"/><path d="M7.5 10v4M5.5 12h4"/><circle cx="15.5" cy="11" r="1" fill="currentColor" stroke="none"/><circle cx="18" cy="13.5" r="1" fill="currentColor" stroke="none"/></svg></span><div><h3>Games</h3><p>Play now</p></div></div>
-      <div class="tile t-music" data-app="music"><span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span><div><h3>Music</h3><p>TuneFree · recomendadas</p></div></div>
+      <div class="tile t-music" data-app="music"><span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span><div><h3>Music</h3><p>Canciones completas · recomendadas</p></div></div>
       <div class="tile t-browser" data-app="browser"><span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></svg></span><div><h3>Browser</h3><p>Proxy connected</p></div></div>
       <div class="tile t-ai" data-app="ai"><span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16v4M17 18h4"/></svg></span><div><h3>Chat</h3><p>AI assistant</p></div></div>
     </div>
@@ -520,84 +520,124 @@ function initProxy(){
 }
 initProxy().catch(e=>console.warn('Proxy init:',e));
 
-/* ================= APP: MÚSICA (TuneFree API) ================= */
+/* ================= APP: MÚSICA (canciones completas) ================= */
 function safeLSGet(k,fb){try{const v=localStorage.getItem(k);return v==null?fb:v}catch{return fb}}
 function safeLSSet(k,v){try{localStorage.setItem(k,v)}catch{}}
 function safeLSDel(k){try{localStorage.removeItem(k)}catch{}}
 
-async function searchMusicTuneFree(keyword) {
-  const base = 'https://music-dl.sayqz.com';
-  const url = `${base}/api/?type=search&source=netease&keyword=${encodeURIComponent(keyword)}&limit=30`;
-  try {
-    const res = await fetch(url);
-    const data = await res.json();
-    if (data.code === 200 && data.data) {
-      return data.data.map(t => ({
-        id: t.id,
-        title: t.name,
-        artist: t.artist,
-        album: t.album,
-        pic: t.pic,
-        duration: t.duration
+const GD_BASE='https://music-api.gdstudio.xyz/api.php';
+const GD_SOURCES=['netease','tencent','kuwo','kugou','migu'];
+
+async function gdSearch(name, source){
+  const url=`${GD_BASE}?types=search&source=${source}&name=${encodeURIComponent(name)}&count=10&pages=1`;
+  const arr=await fetchJSON(url);
+  return Array.isArray(arr)?arr:[];
+}
+async function gdUrl(source,id,br){
+  const url=`${GD_BASE}?types=url&source=${source}&id=${encodeURIComponent(id)}&br=${br||'320'}`;
+  const j=await fetchJSON(url);
+  return j&&j.url?j.url:null;
+}
+
+async function searchMusicTuneFree(keyword){
+  // 1) TuneHub (NetEase)
+  try{
+    const data=await fetchJSON(`https://music-dl.sayqz.com/api/?type=search&source=netease&keyword=${encodeURIComponent(keyword)}&limit=30`);
+    if(data&&data.code===200&&Array.isArray(data.data)&&data.data.length){
+      return data.data.map(t=>({
+        id:String(t.id), title:t.name, artist:t.artist||'', album:t.album||'',
+        pic:t.pic||'', duration:t.duration||0, previewUrl:null
       }));
     }
-  } catch (e) {}
-  try {
-    const itunes = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(keyword)}&media=music&entity=song&limit=30`);
-    const d = await itunes.json();
-    return (d.results || []).filter(x => x.previewUrl).map(x => ({
-      id: 'it_' + x.trackId,
-      title: x.trackName,
-      artist: x.artistName,
-      album: x.collectionName,
-      pic: (x.artworkUrl100 || '').replace('100x100bb', '300x300bb'),
-      duration: Math.floor((x.trackTimeMillis || 0) / 1000),
-      previewUrl: x.previewUrl
-    }));
-  } catch (e) {
-    return [];
-  }
+  }catch(e){}
+  // 2) GDStudio NetEase
+  try{
+    const arr=await gdSearch(keyword,'netease');
+    if(arr.length){
+      return arr.map(t=>({
+        id:String(t.id), title:t.name,
+        artist:Array.isArray(t.artist)?t.artist.join(', '):(t.artist||''),
+        album:t.album||'', pic:t.pic_id?`https://p1.music.126.net/${t.pic_id}.jpg`:'',
+        duration:t.duration||0, previewUrl:null
+      }));
+    }
+  }catch(e){}
+  // 3) Audius (streams completos)
+  try{
+    const j=await fetchJSON(`https://api.audius.co/v1/tracks/search?query=${encodeURIComponent(keyword)}&limit=25&app_name=VM`);
+    const arr=(j&&j.data)||[];
+    const out=[];
+    for(const t of arr){
+      if(!t.is_streamable) continue;
+      const streamUrl=(t.stream&&t.stream.url)||`https://api.audius.co/v1/tracks/${t.id}/stream?app_name=VM`;
+      out.push({
+        id:'aud_'+t.id, title:t.title,
+        artist:(t.user&&t.user.name)||'Audius',
+        album:t.genre||'',
+        pic:(t.artwork&&t.artwork['480x480'])||'',
+        duration:t.duration||0,
+        previewUrl:streamUrl
+      });
+    }
+    if(out.length) return out;
+  }catch(e){}
+  return [];
 }
 
 async function getRecommendedMusic(){
-  const terms = ['top hits', 'éxitos pop', 'latin hits', 'trending songs'];
-  const seen = new Set();
-  const out = [];
-  const lists = await Promise.all(terms.map(t => searchMusicTuneFree(t).catch(()=>[])));
-  const max = Math.max(0, ...lists.map(l => l.length));
-  for(let i = 0; i < max && out.length < 40; i++){
+  const terms=['top hits','éxitos pop','latin hits','trending songs'];
+  const seen=new Set(), out=[];
+  const lists=await Promise.all(terms.map(t=>searchMusicTuneFree(t).catch(()=>[])));
+  const max=Math.max(0,...lists.map(l=>l.length));
+  for(let i=0;i<max&&out.length<40;i++){
     for(const l of lists){
-      const x = l[i];
-      if(!x) continue;
-      const key = x.id || ((x.title||'') + '|' + (x.artist||''));
+      const x=l[i]; if(!x) continue;
+      const key=x.id||((x.title||'')+'|'+(x.artist||''));
       if(seen.has(key)) continue;
-      seen.add(key);
-      out.push(x);
-      if(out.length >= 40) break;
+      seen.add(key); out.push(x);
+      if(out.length>=40) break;
     }
   }
   return out;
 }
 
-async function getMusicUrlTuneFree(track) {
-  if (track.previewUrl) return track.previewUrl;
-  const base = 'https://music-dl.sayqz.com';
-  // Endpoint correcto de TuneHub para obtener URL directa de 320k
-  try {
-    const url = `${base}/api/?type=apiSongUrlV1&id=${encodeURIComponent(track.id)}&level=exhigh&cookie=MUSIC_U=aadead`;
-    const res = await fetch(url);
-    if (res.redirected) return res.url;
-    const data = await res.json();
-    if (data && data.data && data.data[0] && data.data[0].url) return data.data[0].url;
-  } catch (e) {}
-  // Fallback: type=url
-  try {
-    const url2 = `${base}/api/?type=url&source=netease&id=${encodeURIComponent(track.id)}&br=320k`;
-    const res2 = await fetch(url2);
-    if (res2.redirected) return res2.url;
-    const data2 = await res2.json();
-    if (data2.url) return data2.url;
-  } catch (e) {}
+async function getMusicUrlTuneFree(track){
+  if(track.previewUrl) return track.previewUrl;
+  const title=track.t||track.title||'';
+  const artist=track.a||track.artist||'';
+  // 1) TuneHub info
+  try{
+    const d=await fetchJSON(`https://music-dl.sayqz.com/api/?type=info&source=netease&id=${encodeURIComponent(track.id)}`);
+    const u=d&&(d.url||(d.data&&(d.data.url||(Array.isArray(d.data)&&d.data[0]&&d.data[0].url))));
+    if(u) return u;
+  }catch(e){}
+  // 2) TuneHub apiSongUrlV1
+  try{
+    const d=await fetchJSON(`https://music-dl.sayqz.com/api/?type=apiSongUrlV1&id=${encodeURIComponent(track.id)}&level=exhigh&cookie=MUSIC_U=aadead`);
+    const u=d&&d.data&&d.data[0]&&d.data[0].url;
+    if(u) return u;
+  }catch(e){}
+  // 3) GDStudio por título+artista en varias fuentes
+  const query=(title+' '+artist).trim();
+  if(query){
+    for(const src of GD_SOURCES){
+      try{
+        const list=await gdSearch(query,src);
+        if(!list.length) continue;
+        const needle=title.toLowerCase().slice(0,10);
+        let pick=list.find(x=>String(x.name||'').toLowerCase().includes(needle));
+        if(!pick) pick=list[0];
+        let u=await gdUrl(src,pick.id,'320');
+        if(!u) u=await gdUrl(src,pick.id,'192');
+        if(!u) u=await gdUrl(src,pick.id,'128');
+        if(u) return u;
+      }catch(e){}
+    }
+  }
+  // 4) NetEase outer URL (canción completa para la mayoría de temas gratis)
+  if(/^\d+$/.test(String(track.id))){
+    return `https://music.163.com/song/media/outer/url?id=${track.id}.mp3`;
+  }
   return null;
 }
 
@@ -673,7 +713,7 @@ function renderMusic(el){
         ? 'No liked songs yet'
         : tab === 'rec'
           ? 'No hay recomendaciones ahora mismo'
-          : 'Busca cualquier canción o artista · TuneFree API';
+          : 'Busca cualquier canción o artista';
       return;
     }
 
@@ -695,7 +735,7 @@ function renderMusic(el){
     t: x.title,
     a: x.artist,
     img: x.pic,
-    previewUrl: x.previewUrl
+    previewUrl: x.previewUrl || null
   }));
 
   const loadRec = async () => {
@@ -778,7 +818,7 @@ function renderMusic(el){
   $('.m-vol', el).oninput = e => { audio.volume = +e.target.value; };
   audio.volume = 0.9;
   audio.addEventListener('timeupdate', () => {
-    if (audio.duration) prog.style.width = ((audio.currentTime / audio.duration) * 100) + '%';
+    if (audio.duration && isFinite(audio.duration)) prog.style.width = ((audio.currentTime / audio.duration) * 100) + '%';
   });
   audio.addEventListener('ended', () => {
     playing = false; setNow(); const pool = currentList();
@@ -801,16 +841,23 @@ function renderMusic(el){
   return () => { try { audio.pause(); audio.src = ''; } catch {} };
 }
 
-/* ================= APP: PELÍCULAS (1Flex DB) ================= */
-const ONEFLEX_DB = 'https://db.1flex.org';
+/* ================= APP: PELÍCULAS (1Flex DB + fallback TMDB) ================= */
+const MOVIE_APIS = ['https://db.1flex.org','https://movies-proxy.vercel.app/tmdb'];
 const TMDB_IMG = 'https://image.tmdb.org/t/p/w500';
 
-async function oneflexFetch(path, params = {}) {
+async function movieFetch(path, params = {}) {
   const qs = new URLSearchParams(
     Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== '')
   ).toString();
-  const url = `${ONEFLEX_DB}${path}${qs ? (path.includes('?') ? '&' : '?') + qs : ''}`;
-  return fetchJSON(url);
+  let last = null;
+  for (const base of MOVIE_APIS) {
+    try {
+      const url = `${base}${path}${qs ? (path.includes('?') ? '&' : '?') + qs : ''}`;
+      const data = await fetchJSON(url);
+      if (data && (Array.isArray(data.results) || data.id || data.title)) return data;
+    } catch (e) { last = e; }
+  }
+  throw last || new Error('Movie API failed');
 }
 
 function renderCatalog(el) {
@@ -875,9 +922,9 @@ function renderCatalog(el) {
   const load = async (path, params = {}) => {
     busy = true; paint();
     try {
-      const data = await oneflexFetch(path, params);
+      const data = await movieFetch(path, params);
       results = (data.results || []).filter(m => m.poster_path);
-    } catch (e) { toast('Error al cargar 1Flex'); results = []; }
+    } catch (e) { toast('Error al cargar catálogo'); results = []; }
     busy = false; paint();
   };
 
@@ -892,7 +939,7 @@ function renderCatalog(el) {
   const showDetail = async (item) => {
     let data = item;
     if (!item.overview) {
-      try { data = await oneflexFetch(`/movie/${item.id}`, { append_to_response: 'credits' }); }
+      try { data = await movieFetch(`/movie/${item.id}`, { append_to_response: 'credits' }); }
       catch { toast('No se pudo cargar la ficha'); return; }
     }
 
@@ -916,12 +963,13 @@ function renderCatalog(el) {
       <p class="mv-desc" style="margin-top:12px;">${data.overview || 'Sin sinopsis disponible.'}</p>
     </div>`;
 
-    $('.back', el).onclick = () => {
+    const goBack = () => {
       if (tab === 'pop') load('/movie/popular');
       else if (tab === 'top') load('/movie/top_rated');
       else if (tab === 'trend') load('/trending/movie/week');
       else paint();
     };
+    $('.back', el).onclick = goBack;
 
     $('.save-lib', el).onclick = () => {
       const l = lib();
@@ -934,22 +982,21 @@ function renderCatalog(el) {
     };
 
     $('.play-full', el).onclick = () => {
-      // Sin sandbox para permitir que vidy.st ejecute su player
       const url = `https://vidy.st/movie/${data.id}?color=FF0000&overlay=true`;
       el.innerHTML = `<div class="player">
         <div class="player-top">
           <button class="btn back">${ico('back', 15)}</button>
           <b>${data.title}</b>
+          <button class="btn dl open-br" title="Abrir en navegador">${ico('globe', 14)}</button>
         </div>
         <div class="vwrap">
           <iframe src="${url}" allowfullscreen allow="autoplay; fullscreen; encrypted-media; picture-in-picture" referrerpolicy="origin"></iframe>
         </div>
       </div>`;
-      $('.back', el).onclick = () => {
-        if (tab === 'pop') load('/movie/popular');
-        else if (tab === 'top') load('/movie/top_rated');
-        else if (tab === 'trend') load('/trending/movie/week');
-        else paint();
+      $('.back', el).onclick = goBack;
+      $('.open-br', el).onclick = () => {
+        window.VMOpenUrl = url;
+        openWin('browser');
       };
     };
   };
@@ -1211,7 +1258,7 @@ function renderBrowser(el){
       <button type="button" class="go">Go</button>
     </div>
     <div class="frame-wrap">
-      <iframe class="proxy-frame" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-downloads"></iframe>
+      <iframe class="proxy-frame" allow="autoplay; fullscreen; encrypted-media; picture-in-picture"></iframe>
       <div class="proxy-status">Starting proxy…</div>
     </div>
   </div>`;
@@ -1321,7 +1368,7 @@ function renderSettings(el){
   </div>
   <div class="sec"><h4>Media</h4>
     <div class="row"><span>Películas</span><span style="opacity:.55">1Flex DB</span></div>
-    <div class="row"><span>Música</span><span style="opacity:.55">TuneFree</span></div>
+    <div class="row"><span>Música</span><span style="opacity:.55">Multi-fuente</span></div>
     <div class="row"><span>Biblioteca música</span><button class="btn dl" id="clrM">Borrar</button></div>
     <div class="row"><span>Lista películas</span><button class="btn dl" id="clrV">Borrar</button></div>
   </div>
