@@ -81,11 +81,13 @@ button,input{font:inherit;color:inherit;border:none;background:none;cursor:point
 .side button{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;opacity:.75}
 .side button.on{background:rgba(255,255,255,.12);opacity:1}
 .main{flex:1;min-width:0;overflow:auto;padding:12px 14px}
-.gg{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
-.game{border-radius:12px;overflow:hidden;background:#161822;cursor:pointer;position:relative;border:1px solid var(--line)}
+.gg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.game{border-radius:14px;overflow:hidden;background:#161822;cursor:pointer;position:relative;border:1px solid var(--line);padding:0;text-align:left;width:100%;color:inherit;display:flex;flex-direction:column}
 .game.lock{opacity:.4;cursor:not-allowed}
-.game .cover{height:84px;display:grid;place-items:center}
-.game .meta{padding:8px}.game .meta b{font-size:.8rem;display:block}.game .meta small{font-size:.62rem;opacity:.5}
+.game .cover{width:100%;aspect-ratio:1;overflow:hidden;position:relative;flex:none;display:flex;align-items:center;justify-content:center;background:#12141c}
+.game .cover img{width:100%;height:100%;object-fit:cover;display:block}
+.game .cover span{position:absolute;inset:0;display:none;place-items:center;font-size:1.7rem;font-weight:800;color:#fff}
+.game .meta{padding:8px 10px 10px;min-width:0}.game .meta b{font-size:.78rem;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.game .meta small{font-size:.62rem;opacity:.5}
 .star{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.45);border-radius:8px;padding:3px 7px;display:grid;place-items:center}
 .gtop{display:flex;align-items:center;gap:10px;margin-bottom:10px}.gbody{text-align:center}
 #snk{display:block;margin:0 auto;width:min(280px,80vw);aspect-ratio:1;border-radius:12px;background:#0c0c12}
@@ -123,7 +125,7 @@ button,input{font:inherit;color:inherit;border:none;background:none;cursor:point
 .row input.tf{background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:9px;padding:7px 10px;outline:none;font-size:.78rem;width:190px}
 svg{vertical-align:middle;flex:none}
 @media(max-width:640px){
-  .win{left:0!important;top:0!important;width:100vw!important;height:calc(100dvh - var(--dock-h) - 8px)!important;border-radius:0 0 16px 16px}
+  .win{left:0!important;top:0!important;width:100vw!important;height:calc(100dvh - 104px)!important;max-height:calc(100dvh - 104px)!important;border-radius:0 0 16px 16px}
   #dock{gap:6px;padding:8px}.dk{width:40px;height:40px;border-radius:12px}
 }
 
@@ -185,6 +187,111 @@ svg{vertical-align:middle;flex:none}
 .mv-genres{display:flex;gap:7px;overflow-x:auto;padding:8px 14px 4px;scrollbar-width:none}
 .mv-genres button{flex:none;padding:6px 12px;border-radius:999px;font-size:.74rem;background:rgba(255,255,255,.07);border:1px solid var(--line)}
 .mv-genres button.on{background:#fff;color:#111}
+
+/* Ajuste de iconos: mismo tamaño y centrados */
+.game .cover{height:118px;aspect-ratio:auto;padding:14px;box-sizing:border-box;flex:none}
+.game .cover img{width:64px!important;height:64px!important;object-fit:contain!important;border-radius:14px;margin:auto;display:block;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.game .cover span{position:static!important;width:64px!important;height:64px!important;margin:auto;border-radius:14px;background:rgba(255,255,255,.08)}
+.game .meta{padding:10px 12px 12px}
+#dock .dk{width:44px;height:44px;display:grid;place-items:center}
+#dock .dk svg{width:20px;height:20px;flex:none}
+.tile .ico{width:36px;height:36px;display:flex;align-items:center;justify-content:center}
+@media(max-width:640px){
+  .game .cover{height:104px}
+  .game .cover img,.game .cover span{width:56px!important;height:56px!important}
+  #dock .dk{width:40px;height:40px}
+}
+
+
+
+
+
+/* Ventanas: nunca tapan el dock */
+#dock{z-index:30000!important}
+.win{
+  z-index:5000;
+  top:0!important;
+  bottom:96px!important;
+  max-height:none!important;
+  height:auto!important;
+}
+@media(max-width:640px){
+  .win{
+    left:0!important;
+    right:0!important;
+    top:0!important;
+    bottom:96px!important;
+    width:100vw!important;
+    height:auto!important;
+    max-height:none!important;
+    border-radius:0 0 16px 16px!important;
+  }
+}
+.game .cover{
+  height:110px!important;
+  aspect-ratio:auto!important;
+  padding:12px!important;
+  box-sizing:border-box!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  overflow:hidden!important;
+}
+.game .cover img{
+  width:56px!important;
+  height:56px!important;
+  max-width:56px!important;
+  max-height:56px!important;
+  object-fit:contain!important;
+  border-radius:12px!important;
+  margin:0 auto!important;
+  box-shadow:0 4px 12px rgba(0,0,0,.3);
+}
+.game .cover span{
+  position:static!important;
+  width:56px!important;
+  height:56px!important;
+  border-radius:12px!important;
+  display:none;
+  place-items:center;
+  font-size:1.35rem!important;
+  font-weight:800;
+  color:#fff;
+  background:rgba(255,255,255,.1);
+  margin:0 auto;
+}
+
+
+/* Ventana opaca: solo se ve el dock abajo */
+.win{
+  background:#0e1018!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  border-radius:0 0 18px 18px!important;
+  top:0!important;
+  left:0!important;
+  right:0!important;
+  bottom:88px!important;
+  width:100%!important;
+  height:auto!important;
+  max-height:none!important;
+  box-shadow:none!important;
+}
+@media(max-width:640px){
+  .win{
+    left:0!important;right:0!important;top:0!important;
+    bottom:88px!important;width:100vw!important;
+    height:auto!important;border-radius:0!important;
+  }
+}
+#home.dimmed{opacity:0;pointer-events:none;visibility:hidden}
+#dock{z-index:30000!important}
+
+
+.nb .nav-btns button{position:relative;z-index:2}
+.nb .nav-btns button svg,.nb .nav-btns button *{pointer-events:none!important}
+.nb .go svg,.nb .go *{pointer-events:none!important}
+
 </style>
 </head>
 <body>
@@ -197,7 +304,7 @@ svg{vertical-align:middle;flex:none}
     <div class="tiles">
       <div class="tile t-movies" data-app="movies"><span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg></span><div><h3>Movies</h3><p>Netflix-style · 1Flex</p></div></div>
       <div class="tile t-games" data-app="games"><span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6.5" width="19" height="11" rx="5.5"/><path d="M7.5 10v4M5.5 12h4"/><circle cx="15.5" cy="11" r="1" fill="currentColor" stroke="none"/><circle cx="18" cy="13.5" r="1" fill="currentColor" stroke="none"/></svg></span><div><h3>Games</h3><p>Play now</p></div></div>
-      <div class="tile t-music" data-app="music"><span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span><div><h3>Music</h3><p>320 kbps · JioSaavn</p></div></div>
+      <div class="tile t-music" data-app="music"><span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span><div><h3>Music</h3><p>TuneFree</p></div></div>
       <div class="tile t-browser" data-app="browser"><span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></svg></span><div><h3>Browser</h3><p>Proxy connected</p></div></div>
       <div class="tile t-ai" data-app="ai"><span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16v4M17 18h4"/></svg></span><div><h3>Chat</h3><p>AI assistant</p></div></div>
     </div>
@@ -329,7 +436,7 @@ function imgEl(u){
 function imgHTML(u){return u?`<img src="${u}" loading="lazy" alt="">`:''}
 
 const SKEY='vm_movie_src';
-const movieBase=()=>localStorage.getItem(SKEY)||'https://www.1flex.me';
+const movieBase=()=>(function(){try{return localStorage.getItem(SKEY)}catch{return null}})()||'https://www.1flex.me';
 
 /* ================= 1FLEX PARSER ================= */
 function parseCards(html){
@@ -371,7 +478,7 @@ async function getPlayUrl(item){
 }
 const vidyUrl=(tid,isTV)=>`https://www.vidy.st/${isTV?'tv':'movie'}/${tid}`;
 
-/* ================= MÚSICA: JioSaavn 320k + Audius ================= */
+/* ================= MÚSICA: TuneFree + Audius ================= */
 const unesc=s=>String(s||'').replace(/&quot;/g,'"').replace(/&#039;/g,"'").replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>');
 function desUrl(enc){
   try{
@@ -396,11 +503,11 @@ async function musicSearch(q){
       const artists=((m.artistMap&&m.artistMap.primary_artists)||[]).map(a=>a.name).join(', ');
       out.push({
         title,
-        artist:unesc(artists)||unesc(String(s.subtitle||'').split(' - ')[0])||'JioSaavn',
+        artist:unesc(artists)||unesc(String(s.subtitle||'').split(' - ')[0])||'TuneFree',
         album:unesc(m.album),
         dur:parseInt(s.duration,10)||0,
         art:String(s.image||'').replace('150x150','500x500'),
-        url,src:'JioSaavn'
+        url,src:'TuneFree'
       });
     }
   }catch(e){}
@@ -423,7 +530,7 @@ async function musicSearch(q){
 
 /* ================= REPRODUCTOR PERSISTENTE ================= */
 const MKEY='vm_music_lib';
-const mLib=()=>{try{return JSON.parse(localStorage.getItem(MKEY))||[]}catch{return[]}};
+const mLib=()=>{try{return JSON.parse((function(){try{return localStorage.getItem(MKEY)}catch{return null}})())||[]}catch{return[]}};
 const mSave=v=>localStorage.setItem(MKEY,JSON.stringify(v.slice(0,400)));
 const MP={audio:new Audio(),i:-1,shuffle:false,repeat:'off',listeners:new Set()};
 MP.audio.preload='auto';MP.audio.volume=.9;
@@ -489,7 +596,7 @@ let proxyReady=null;
 function initProxy(){
   if(proxyReady)return proxyReady;
   proxyReady=(async()=>{
-    if(!('serviceWorker' in navigator))throw new Error('Service Worker not supported');
+    if(!('serviceWorker' in navigator))throw new Error('Service Worker no disponible aquí. Abre la VM en tu link de Render (https://...), no en el visor HTML.');
     if(typeof BareMux==='undefined')throw new Error('BareMux not loaded — check /baremux on server');
     if(typeof __uv$config==='undefined')throw new Error('Ultraviolet config not loaded — check assets/ultra');
     const conn=new BareMux.BareMuxConnection('/baremux/worker.js');
@@ -514,115 +621,170 @@ function initProxy(){
 initProxy().catch(e=>console.warn('Proxy init:',e));
 
 /* ================= APP: MÚSICA ================= */
+
+
+
+
+function safeLSGet(k,fb){try{const v=localStorage.getItem(k);return v==null?fb:v}catch{return fb}}
+function safeLSSet(k,v){try{localStorage.setItem(k,v)}catch{}}
+function safeLSDel(k){try{localStorage.removeItem(k)}catch{}}
 function renderMusic(el){
-  let tab='lib',results=[],busy=false;
-  el.innerHTML=`<div class="mz">
-    <div class="mz-top"><h2>Music</h2><input class="mz-q" placeholder="Buscar canción o artista…" autocomplete="off"><button class="btn pri mz-go">${ico('search',15)}</button></div>
-    <div class="mz-tabs"><button class="on" data-t="lib">Biblioteca</button><button data-t="find">Descubrir</button></div>
-    <div class="mz-body"></div>
+  let q='', results=[], cur=null, playing=false, idx=-1;
+  const audio=new Audio();
+  audio.preload='none';
+  el.innerHTML=`<div class="mz" style="height:100%">
+    <div class="mz-top"><h2>Music</h2>
+      <input class="mz-q" placeholder="Search songs, artists…" autocomplete="off">
+      <button type="button" class="btn pri mz-go">${ico('search',15)}</button>
+    </div>
+    <div class="mz-tabs">
+      <button type="button" class="on" data-tab="search">Search</button>
+      <button type="button" data-tab="liked">Liked</button>
+    </div>
+    <div class="mz-body" style="padding:6px 8px 12px">
+      <div class="mlist"></div>
+      <p class="mz-empty m-hint">Search any song or artist · 30s previews · covers included</p>
+    </div>
     <div class="mz-player">
-      <div class="mz-now"><div class="cov"></div><div style="min-width:0"><b class="nt">Nada en reproducción</b><small class="na"></small></div></div>
-      <div class="mz-bar"><i></i></div>
-      <div class="mz-ctl">
-        <button class="sh" title="Aleatorio">${ico('shuffle',15)}</button>
-        <button class="pv">${ico('prev',15,true)}</button>
-        <button class="pp">${ico('play',15,true)}</button>
-        <button class="nx">${ico('next',15,true)}</button>
-        <button class="rp" title="Repetir">${ico('rep',15)}</button>
+      <div class="mz-now">
+        <div class="cov m-cov" style="background:#2a2f3d;overflow:hidden"><img class="m-covimg" alt="" style="display:none;width:100%;height:100%;object-fit:cover"></div>
+        <div style="flex:1;min-width:0"><b class="m-title">Not playing</b><small class="m-art">Search to start</small></div>
       </div>
-      <div class="mz-vol">${ico('music',14)}<input type="range" class="vol" min="0" max="100" value="90"></div>
+      <div class="mz-bar"><i class="m-prog"></i></div>
+      <div class="mz-ctl">
+        <button type="button" class="m-prev">${ico('left',16)}</button>
+        <button type="button" class="pp m-pp">${ico('play',18)}</button>
+        <button type="button" class="m-next">${ico('right',16)}</button>
+      </div>
+      <div class="mz-vol"><span style="opacity:.5;font-size:.7rem">Vol</span><input type="range" min="0" max="1" step="0.01" value="0.9" class="m-vol"></div>
     </div>
   </div>`;
-  const q=$('.mz-q',el),body=$('.mz-body',el);
-  const nt=$('.nt',el),na=$('.na',el),cov=$('.cov',el),bar=$('.mz-bar',el),pp=$('.pp',el),sh=$('.sh',el),rp=$('.rp',el),vol=$('.vol',el);
-  const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+  const listEl=$('.mlist',el),inp=$('.mz-q',el),hint=$('.m-hint',el);
+  const title=$('.m-title',el),art=$('.m-art',el),covimg=$('.m-covimg',el),pp=$('.m-pp',el),prog=$('.m-prog',el);
+  let liked=[];try{liked=JSON.parse((function(){try{return localStorage.getItem('vm_liked')}catch{return null}})()||'[]')}catch{liked=[]};
+  let tab='search';
+  const saveLiked=()=>safeLSSet('vm_liked',JSON.stringify(liked));
 
-  const addTrack=t=>{
-    const lib=mLib();
-    if(lib.some(x=>x.url===t.url)){toast('Ya está en tu biblioteca');return}
-    lib.push(t);mSave(lib);toast('Añadido');
+  const setNow=()=>{
+    if(!cur){
+      title.textContent='Not playing';art.textContent='Search to start';
+      covimg.style.display='none';pp.innerHTML=ico('play',18);prog.style.width='0%';return;
+    }
+    title.textContent=cur.t;art.textContent=cur.a+(cur.preview?' · Preview':'');
+    if(cur.img){covimg.src=cur.img;covimg.style.display='block'}else covimg.style.display='none';
+    pp.innerHTML=ico(playing?'pause':'play',18);
   };
-  const paintPlayer=()=>{
-    const lib=mLib(),t=lib[MP.i];
-    if(t){
-      nt.textContent=t.title;na.textContent=t.artist||'';
-      cov.innerHTML=t.art?`<img src="${t.art}" alt="" onerror="this.remove()">`:ico('music',18);
-      const d=MP.audio.duration||t.dur||0;
-      bar.firstElementChild.style.width=(d?(MP.audio.currentTime/d*100):0)+'%';
-    }else{nt.textContent='Nada en reproducción';na.textContent='';cov.innerHTML='';bar.firstElementChild.style.width='0'}
-    pp.innerHTML=ico(MP.audio.paused?'play':'pause',15,true);
-    sh.classList.toggle('on',MP.shuffle);rp.classList.toggle('on',MP.repeat!=='off');
-    vol.value=Math.round(MP.audio.volume*100);
-  };
+
   const paint=()=>{
-    $$('.mz-tabs button',el).forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
-    q.style.display=tab==='find'?'':'none';
-    $('.mz-go',el).style.display=tab==='find'?'':'none';
-    paintPlayer();
-    if(tab==='lib'){
-      const lib=mLib();
-      body.innerHTML=lib.length
-        ? lib.map((t,i)=>`<div class="mz-row ${i===MP.i?'on':''}" data-i="${i}"><div class="mz-art">${t.art?`<img src="${t.art}" alt="" onerror="this.remove()">`:ico('music',16)}</div><div class="mz-info"><b></b><small></small></div><button class="mz-act rm" data-r="${i}">${ico('trash',14)}</button></div>`).join('')
-        : `<div class="mz-empty">Biblioteca vacía.<br>Ve a <b>Descubrir</b> o pega una URL directa (.mp3 / .m3u8).</div>`;
-      $$('.mz-row',body).forEach((row,i)=>{const t=lib[i];$('b',row).textContent=t.title;$('small',row).textContent=t.artist||'';
-        row.onclick=e=>{if(e.target.closest('.rm'))return;mPlay(i)};});
-      $$('.rm',body).forEach(b=>b.onclick=e=>{e.stopPropagation();
-        const l2=mLib();l2.splice(+b.dataset.r,1);mSave(l2);
-        if(+b.dataset.r===MP.i){MP.audio.pause();MP.audio.removeAttribute('src');MP.i=-1}
-        paint();});
+    const rows=tab==='liked'?liked:results;
+    if(!rows.length){
+      listEl.innerHTML='';
+      hint.style.display='block';
+      hint.textContent=tab==='liked'?'No liked songs yet':'Search any song or artist · covers + 30s preview';
       return;
     }
-    if(busy){body.innerHTML=`<div class="mz-empty">Buscando…</div>`;return}
-    if(!results.length){body.innerHTML=`<div class="mz-empty">Escribe y pulsa buscar.<br><br>Prueba: <b>bad bunny</b>, <b>daft punk</b>, <b>kesariya</b>, <b>lofi</b></div>`;return}
-    body.innerHTML=results.map((t,i)=>`<div class="mz-row" data-r="${i}"><div class="mz-art">${t.art?`<img src="${t.art}" alt="" onerror="this.remove()">`:ico('music',16)}</div><div class="mz-info"><b></b><small></small></div><span style="font-size:.68rem;opacity:.4;flex:none">${fmt(t.dur)}</span><button class="mz-act add" data-a="${i}">${ico('plus',14)}</button></div>`).join('');
-    $$('.mz-row',body).forEach((row,i)=>{const t=results[i];
-      $('b',row).textContent=t.title;
-      $('small',row).textContent=(t.artist||'')+(t.album?' · '+t.album:'');});
-    $$('.add',body).forEach(b=>b.onclick=e=>{e.stopPropagation();addTrack(results[+b.dataset.a])});
-    $$('.mz-row',body).forEach((row,i)=>row.onclick=()=>{
-      const t=results[i];const lib=mLib();
-      let k=lib.findIndex(x=>x.url===t.url);
-      if(k<0){lib.push(t);mSave(lib);k=lib.length-1}
-      mPlay(k);
-    });
+    hint.style.display='none';
+    listEl.innerHTML=rows.map((x,i)=>{
+      const on=cur&&cur.id===x.id?' on':'';
+      const heart=liked.some(l=>l.id===x.id);
+      return `<div class="mz-row${on}" data-i="${i}">
+        <div class="mz-art">${x.img?`<img src="${x.img}" alt="" style="width:100%;height:100%;object-fit:cover">`:'♪'}</div>
+        <div class="mz-info"><b>${(x.t||'').replace(/</g,'')}</b><small>${(x.a||'').replace(/</g,'')}</small></div>
+        <button type="button" class="mz-act m-like" data-id="${x.id}" style="color:${heart?'#1db954':'inherit'}">${ico('heart',14)}</button>
+        <button type="button" class="mz-act m-playbtn">${ico(cur&&cur.id===x.id&&playing?'pause':'play',14)}</button>
+      </div>`;
+    }).join('');
   };
-  const doSearch=async()=>{
-    const raw=q.value.trim();if(!raw)return;
-    if(/^https?:\/\//i.test(raw)||/\.(mp3|m4a|ogg|opus|flac|m3u8)(\?|$)/i.test(raw)){
-      const url=/^https?:/i.test(raw)?raw:'https://'+raw;
-      addTrack({title:decodeURIComponent(url.split('/').pop()||'Pista'),artist:'URL directa',url,art:'',dur:0});
-      tab='lib';paint();return;
+
+  const playAt=(item,list)=>{
+    if(!item)return;
+    if(!item.preview){toast('No preview for this track');return}
+    cur=item;idx=list.findIndex(x=>x.id===item.id);
+    try{audio.pause()}catch{}
+    audio.src=item.preview;
+    audio.play().then(()=>{playing=true;setNow();paint()}).catch(()=>{playing=false;setNow();toast('Could not play')});
+    setNow();paint();
+  };
+
+  const search=async()=>{
+    const term=inp.value.trim();
+    if(!term){results=[];paint();return}
+    listEl.innerHTML='<p style="opacity:.5;padding:16px;text-align:center">Searching…</p>';
+    hint.style.display='none';
+    try{
+      const url='https://itunes.apple.com/search?term='+encodeURIComponent(term)+'&media=music&entity=song&limit=30';
+      const r=await fetch(url);
+      const data=await r.json();
+      results=(data.results||[]).filter(x=>x.previewUrl).map(x=>({
+        id:String(x.trackId),
+        t:x.trackName||'Unknown',
+        a:x.artistName||'',
+        img:(x.artworkUrl100||'').replace('100x100bb','200x200bb'),
+        preview:x.previewUrl
+      }));
+      tab='search';
+      $$('.mz-tabs button',el).forEach(b=>b.classList.toggle('on',b.dataset.tab==='search'));
+      paint();
+      if(!results.length)toast('No results');
+    }catch(err){
+      listEl.innerHTML='<p style="opacity:.55;padding:16px;text-align:center">Search failed. Check connection.</p>';
     }
-    busy=true;paint();
-    try{results=await musicSearch(raw)}catch(e){results=[];toast('Búsqueda fallida: '+e.message)}
-    busy=false;
-    if(!results.length)toast('Sin resultados');
+  };
+
+  listEl.onclick=e=>{
+    const like=e.target.closest('.m-like');
+    if(like){
+      e.stopPropagation();
+      const id=like.dataset.id;
+      const pool=tab==='liked'?liked:results;
+      const item=pool.find(x=>x.id===id);
+      if(!item)return;
+      if(liked.some(l=>l.id===id))liked=liked.filter(l=>l.id!==id);
+      else liked.push(item);
+      saveLiked();paint();return;
+    }
+    const row=e.target.closest('.mz-row');if(!row)return;
+    const pool=tab==='liked'?liked:results;
+    playAt(pool[+row.dataset.i],pool);
+  };
+
+  $('.m-pp',el).onclick=()=>{
+    if(!cur){if(results[0])playAt(results[0],results);return}
+    if(playing){audio.pause();playing=false}else{audio.play().then(()=>playing=true).catch(()=>{})}
+    setNow();paint();
+  };
+  $('.m-prev',el).onclick=()=>{
+    const pool=tab==='liked'?liked:results;if(!pool.length)return;
+    idx=idx<=0?pool.length-1:idx-1;playAt(pool[idx],pool);
+  };
+  $('.m-next',el).onclick=()=>{
+    const pool=tab==='liked'?liked:results;if(!pool.length)return;
+    idx=(idx+1)%pool.length;playAt(pool[idx],pool);
+  };
+  $('.m-vol',el).oninput=e=>{audio.volume=+e.target.value};
+  audio.volume=0.9;
+  audio.addEventListener('timeupdate',()=>{
+    if(audio.duration)prog.style.width=((audio.currentTime/audio.duration)*100)+'%';
+  });
+  audio.addEventListener('ended',()=>{playing=false;setNow();const pool=tab==='liked'?liked:results;if(pool.length){idx=(idx+1)%pool.length;playAt(pool[idx],pool)}});
+  audio.addEventListener('play',()=>{playing=true;setNow();paint()});
+  audio.addEventListener('pause',()=>{playing=false;setNow();paint()});
+  $('.mz-go',el).onclick=search;
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter')search()});
+  $$('.mz-tabs button',el).forEach(b=>b.onclick=()=>{
+    tab=b.dataset.tab;
+    $$('.mz-tabs button',el).forEach(x=>x.classList.toggle('on',x===b));
     paint();
-  };
-  $('.mz-go',el).onclick=doSearch;
-  q.addEventListener('keydown',e=>{if(e.key==='Enter')doSearch()});
-  $$('.mz-tabs button',el).forEach(b=>b.onclick=()=>{tab=b.dataset.t;paint()});
-  pp.onclick=()=>{mToggle();paintPlayer()};
-  $('.nx',el).onclick=()=>{mNext(false);paintPlayer()};
-  $('.pv',el).onclick=()=>{mPrev();paintPlayer()};
-  sh.onclick=()=>{MP.shuffle=!MP.shuffle;paintPlayer()};
-  rp.onclick=()=>{MP.repeat=MP.repeat==='off'?'all':MP.repeat==='all'?'one':'off';paintPlayer()};
-  vol.oninput=()=>MP.audio.volume=vol.value/100;
-  bar.onclick=e=>{const r=bar.getBoundingClientRect();const d=MP.audio.duration||0;if(!d)return;MP.audio.currentTime=((e.clientX-r.left)/r.width)*d};
-  MP.listeners.add(paintPlayer);
-  paint();
-  (async()=>{
-    if(!mLib().length){
-      try{results=await musicSearch('top hits');tab='find';paint()}catch(e){}
-    }
-  })();
-  return()=>{MP.listeners.delete(paintPlayer)};
+  });
+  // starter suggestions
+  inp.value='Canserbero';
+  search();
+  return()=>{try{audio.pause();audio.src=''}catch{}};
 }
 
-/* ================= APP: PELÍCULAS ================= */
 function renderCatalog(el){
   const lkey='vm_movie_lib';
-  const lib=()=>{try{return JSON.parse(localStorage.getItem(lkey))||[]}catch{return[]}};
+  const lib=()=>{try{return JSON.parse((function(){try{return localStorage.getItem(lkey)}catch{return null}})())||[]}catch{return[]}};
   const save=v=>localStorage.setItem(lkey,JSON.stringify(v.slice(0,200)));
   let tab='browse',results=[],busy=false,genre='';
   const GENRES=['','Action','Adventure','Animation','Comedy','Crime','Drama','Family','Fantasy','Horror','Mystery','Romance','Sci-Fi','Thriller','War','Western'];
@@ -711,208 +873,238 @@ function renderCatalog(el){
 }
 
 
+const GAME_ICON_BASE="https://raw.githubusercontent.com/UseInterstellar/Interstellar-Assets/11e94460a730dc93c3383bf6db6f9e3763231e76/icons/";
 const WEB_GAMES=[
-{n:"Fancade",u:"https://play.fancade.com"},
-{n:"Gartic Phone",u:"https://garticphone.com"},
-{n:"Newgrounds",u:"https://newgrounds.com/"},
-{n:"Pranx",u:"https://pranx.com/"},
-{n:"Swordbattle.io",u:"https://swordbattle.io/"},
-{n:"Stabfish.io",u:"https://stabfish.io/"},
-{n:"Dynast.io",u:"https://dynast.io"},
-{n:"Lostgamer",u:"https://lostgamer.io"},
-{n:"Thisissand",u:"https://thisissand.com/"},
-{n:"digdig.io",u:"https://digdig.io/"},
-{n:"skribbl",u:"https://skribbl.io/"},
-{n:"Wings!",u:"https://wings.io/"},
-{n:"Stomped.io",u:"https://stomped.io"},
-{n:"Buckshot Roulette",u:"https://buckshotroulette.online/game/v11/"},
-{n:"Starblast",u:"https://starblast.io"},
-{n:"Jelly Mario",u:"https://jellymar.io"},
-{n:"Tyran.io",u:"https://tyran.io"},
-{n:"Arras.io",u:"https://arras.io/"},
-{n:"mk48.io",u:"https://mk48.io/"},
-{n:"Bandit.RIP",u:"https://bandit.rip/"},
-{n:"Addicting Games",u:"https://www.addictinggames.com/"},
-{n:"Deeeep.io",u:"https://beta.deeeep.io"},
-{n:"ev.io",u:"https://ev.io"},
-{n:"Territorial.io",u:"https://territorial.io"},
-{n:"Tube Jumpers",u:"https://unblocked76.github.io/tube-jumpers/"},
-{n:"Google Feud",u:"https://googlefeud.com/"},
-{n:"Minecraft Classic",u:"https://classic.minecraft.net"},
-{n:"YoHoHo.io",u:"https://yohoho.io/"},
-{n:"AntWar.io",u:"https://antwar.io/"},
-{n:"Tetr.io",u:"https://tetr.io/"},
-{n:"florr.io",u:"https://florr.io"},
-{n:"Rocket Bot Royale",u:"https://rocketbotroyale2.winterpixel.io/"},
-{n:"Powerline.IO",u:"https://powerline.io"},
-{n:"bloxd.io",u:"https://bloxd.io"},
-{n:"1v1.LOL",u:"https://1v1.lol"},
-{n:"8 Ball Pool",u:"https://8ball-pool.io"},
-{n:"A Dark Room",u:"https://adarkroom.doublespeakgames.com"},
-{n:"Adventure Capitalist",u:"https://than1089.github.io/adventure-capitalist/"},
-{n:"Agar.io",u:"https://agar.io"},
-{n:"Basketball Bros",u:"https://www.basketbros.io/"},
-{n:"Bitlife",u:"https://xlegends.github.io/bitlife/"},
-{n:"Candy Box",u:"https://candybox2.net"},
-{n:"Celeste PICO-8",u:"https://exok.com/minigames/celeste.html"},
-{n:"Clicker Heroes",u:"https://www.clickerheroes.com/play.html"},
-{n:"Chess.com",u:"https://chess.com"},
-{n:"Cookie Clicker",u:"https://orteil.dashnet.org/cookieclicker/"},
-{n:"Diep.io",u:"https://diep.io/"},
-{n:"Drift Boss",u:"https://watchdocumentaries.com/wp-content/uploads/games/drift-boss/"},
-{n:"Drift Hunters",u:"https://webglmath.github.io/drift-hunters/"},
-{n:"Friday Night Funkin",u:"https://w8.snokido.com/games/html5/friday-night-funkin/0281/index.html"},
-{n:"JustFall.LOL",u:"https://justfall.lol"},
-{n:"Krunker",u:"https://krunker.io"},
-{n:"Hole.IO",u:"https://hole-io.com/"},
-{n:"MooMoo.io",u:"https://moomoo.io"},
-{n:"Paper.io",u:"https://paper-io.com/"},
-{n:"Pokemon Showdown",u:"https://play.pokemonshowdown.com"},
-{n:"Deadshot",u:"https://deadshot.io"},
-{n:"Doodle Jump",u:"https://doodlejump.pro/"},
-{n:"Shell Shockers",u:"https://shellshock.io/"},
-{n:"Slither.io",u:"https://slither.io/"},
-{n:"Smash Karts",u:"https://smashkarts.io/"},
-{n:"Slope",u:"https://watchdocumentaries.com/wp-content/uploads/games/slope/"},
-{n:"Stumble Guys",u:"https://www.stumbleguys.com/play"},
-{n:"Taming.io",u:"https://taming.io/"},
-{n:"Temple Run 2",u:"https://watchdocumentaries.com/wp-content/uploads/games/temple-run-2/"},
-{n:"Voxiom.io",u:"https://voxiom.io/"},
-{n:"Zombs.io",u:"https://zombs.io/"},
-{n:"Zombs Royale",u:"https://zombsroyale.io"},
-{n:"Crazy Games",u:"https://www.crazygames.com/"},
-{n:"Itch.io",u:"https://itch.io"},
-{n:"Y8 Games",u:"https://y8.com/"},
-{n:"Wordle Unlimited",u:"https://wordleunlimited.org/"},
-{n:"Flappy Bird",u:"https://playcanv.as/p/2OlkUaxF/"},
-{n:"Google Snake Modded",u:"https://googlesnakemods.com/v/current/"},
-{n:"Two Player Games",u:"https://www.twoplayergames.org/"},
-{n:"Windows 96",u:"https://windows96.net"},
-{n:"Cool Math Games",u:"https://www.coolmathgames.com/"},
-{n:"Poki",u:"https://poki.com/"},
-{n:"Geforce NOW",u:"https://play.geforcenow.com"},
-{n:"HexArena",u:"https://hexarena.io/"},
-{n:"Lordz.io",u:"https://lordz.io/"},
-{n:"Shapez.IO",u:"https://shapez.io"},
-{n:"Sandspiel",u:"https://sandspiel.club/"},
-{n:"Narrow One",u:"https://narrow.one"},
-{n:"Kirka",u:"https://kirka.io"},
-{n:"Venge",u:"https://venge.io"},
-{n:"Tribals.io",u:"https://tribals.io/"},
-{n:"Bomb Party",u:"https://jklm.fun"},
-{n:"Cookie Clicker",u:"https://orteil.dashnet.org/cookieclicker/"},
-{n:"Run 3",u:"https://www.coolmathgames.com/0-run-3/play"},
-{n:"Papa's Freezeria",u:"https://www.coolmathgames.com/0-papas-freezeria/play"},
-{n:"Big Tower Tiny Square",u:"https://www.coolmathgames.com/0-big-tower-tiny-square/play"},
-{n:"Marbles Garden",u:"https://www.coolmathgames.com/0-marbles-garden/play"},
-{n:"Jacksmith",u:"https://www.coolmathgames.com/0-jacksmith/play"},
-{n:"Mr. Mine",u:"https://www.coolmathgames.com/0-mr-mine/play"},
-{n:"Fireboy Watergirl",u:"https://www.coolmathgames.com/sites/default/files/public_games/40034/"},
-{n:"Helix Jump",u:"https://helix-jump.game-files.crazygames.com/helix-jump/1/index.html"},
-{n:"Happy Wheels",u:"https://files.crazygames.com/ruffle/happywheels.html"},
-{n:"The Impossible Quiz",u:"https://the-impossible-quiz.game-files.crazygames.com/ruffle/theimpossiblequiz.html"},
-{n:"Age of War",u:"https://age-of-war.game-files.crazygames.com/ruffle/ageofwar.html"},
-{n:"Fancy Pants",u:"https://games.crazygames.com/en_US/fancy-pants-adventure-world/index.html"},
-{n:"Madalin Stunt Cars 2",u:"https://games.crazygames.com/en_US/madalin-stunt-cars-2/index.html"},
-{n:"Getaway Shootout",u:"https://www.twoplayergames.org/embed/getaway-shootout"},
-{n:"Wordle",u:"https://www.nytimes.com/games/wordle/index.html"},
-{n:"Connections",u:"https://www.nytimes.com/games/connections"},
-{n:"Gidd.io",u:"https://gidd.io"},
-{n:"Half-Life",u:"https://x8bitrain.github.io/webXash/"},
-{n:"Hordes",u:"https://hordes.io"},
-{n:"Cryzen",u:"https://cryzen.io"},
-{n:"Flappy 2048",u:"https://hczhcz.github.io/Flappy-2048/"},
-{n:"BFDIA 5b",u:"https://coppersalts.github.io/HTML5b/"},
-{n:"10 Minutes Till Dawn",u:"https://selenite.cc/semag/10minutestilldawn/index.html"},
-{n:"Worlds Hardest Game",u:"https://selenite.cc/semag/worldshardestgame/index.html"},
-{n:"NZ:P",u:"https://nzp.gay"},
-{n:"Isleward",u:"https://play.isleward.com"},
-{n:"Evades",u:"https://evades.io"},
-{n:"Space Plan",u:"https://jhollands.co.uk/spaceplan/"},
-{n:"Temple of Boom",u:"https://temple-of-boom.github.io/file/"},
-{n:"Deepest Sword",u:"https://v6p9d9t4.ssl.hwcdn.net/html/4017918/index.html"},
-{n:"Sandboxels",u:"https://v6p9d9t4.ssl.hwcdn.net/html/5808591/index.html"},
-{n:"2D Rocket League",u:"https://v6p9d9t4.ssl.hwcdn.net/html/3325334/index.html"},
-{n:"Among Us Scratch",u:"https://turbowarp.org/523967150/fullscreen"},
-{n:"Google Baseball",u:"https://www.google.com/logos/2019/july4th19/r6/july4th19.html"},
-{n:"N-Gon",u:"https://landgreen.github.io/sidescroller/"},
-{n:"Web Retro",u:"https://binbashbanana.github.io/webretro/"},
-{n:"GBA Emulator",u:"https://gba.js.org/"},
-{n:"DOOM Archive",u:"https://archive.org/details/doom-play"},
-{n:"FNAF Web",u:"https://wellsousaaa.github.io/Five-Nights-at-Freddys-Web/"},
-{n:"FNAF 2",u:"https://sussygamedeveloper.github.io/FNAF2/"},
-{n:"FNAF 3",u:"https://sussygamedeveloper.github.io/fnaf3/"},
-{n:"Five Nights at Winston",u:"https://g.deev.is/fnaw/"},
-{n:"Goomy Clicker 2",u:"https://idle-js-games.github.io/goomyClicker2/"},
-{n:"Wordly",u:"https://wordly.org/"},
-{n:"Globle",u:"https://globle.org/"},
-{n:"Candy Jump",u:"https://candyjump.games235.com/"},
-{n:"Earn to Die",u:"https://games-online.io/game/EarnToDie/index.html"},
-{n:"Gladihoppers",u:"https://bonbang.github.io/store99/gladihoppers/index.html"},
-{n:"Time Shooter 2",u:"https://html5.gamedistribution.com/62a72f2da7cb4b609579a47653546e6a/"},
-{n:"Moto X3M",u:"https://html5.gamedistribution.com/rvvASMiM/5b0abd4c0faa4f5eb190a9a16d5a1b4c/index.html"},
-{n:"Basket Random",u:"https://html5.gamedistribution.com/rvvASMiM/bf1268dccb5d43e7970bb3edaa54afc8/index.html"},
-{n:"Snow Rider 3D",u:"https://html5.gamedistribution.com/rvvASMiM/3b79a8537ebc414fb4f9672a9b8c68c8/index.html"},
-{n:"Merge Fruit",u:"https://html5.gamedistribution.com/2dee9d404697435aa76111eb4015e1d5/"},
-{n:"Basketball Stars",u:"https://html5.gamedistribution.com/69d78d071f704fa183d75b4114ae40ec/"},
-{n:"Rooftop Snipers",u:"https://html5.gamedistribution.com/rvvASMiM/c3a70ae98547407a92ebedca8b79fdfa/index.html"},
-{n:"Rooftop Snipers 2",u:"https://h5cdn.github.io/s6/rooftop-snipers-2/"},
-{n:"Tunnel Rush",u:"https://5dd2e8e4-015f-11ea-ad56-9cb6d0d995f7.poki-gdn.com/5627efae-e960-407d-82a5-3da708eb4e68/index.html"},
-{n:"There Is No Game",u:"https://5dd2d607-015f-11ea-ad56-9cb6d0d995f7.poki-gdn.com/38959ae1-110b-49ab-86ae-df425fd7862a/index.html"},
-{n:"Crossy Road",u:"https://5dd2e1e3-015f-11ea-ad56-9cb6d0d995f7.poki-gdn.com/169dc11d-e718-4b36-9e60-d5ed5bc07a31/index.html"},
-{n:"G-Switch",u:"https://5dd24442-015f-11ea-ad56-9cb6d0d995f7.poki-gdn.com/4f2c69b4-3edc-4cd7-a078-efd3d1ea9fb5/index.html"},
-{n:"BuildNow.GG",u:"https://games.crazygames.com/en_US/buildnow-gg/index.html"},
-{n:"Snowball.io",u:"https://games.crazygames.com/en_US/snowball-io/index.html"},
-{n:"Amazon Luna",u:"https://luna.amazon.com/"},
-{n:"Steam Store",u:"https://store.steampowered.com/"}
+{n:"Fancade",u:"https://play.fancade.com",i:"kvNLsQnHoTkqKPWsD96tNhV7hftHW.jpg"},
+{n:"Amazon Luna",u:"https://luna.amazon.com/",i:"FHLuaDMnRvpktf0cfmD0tjytNQ.webp"},
+{n:"Gartic Phone",u:"https://garticphone.com",i:"GJzR7wSAxXWYsO1bQObuEyk8.webp"},
+{n:"Newgrounds",u:"https://newgrounds.com/",i:"rmp6plH5FtyEejWE4l9bQb.webp"},
+{n:"Pranx",u:"https://pranx.com/",i:"HbtSDGKP6q4ReEIGF.webp"},
+{n:"Steam Store",u:"https://store.steampowered.com/",i:"iDMHLPdRtfO1exvuaI4x39.webp"},
+{n:"Swordbattle.io",u:"https://swordbattle.io/",i:"SATSlqrLyR3nvCiJxY7s9V.webp"},
+{n:"Stabfish.io",u:"https://stabfish.io/",i:"ZRZZyxczXAuPWkT.webp"},
+{n:"Dynast.io",u:"https://dynast.io",i:"KyvdBdeidoHNd.webp"},
+{n:"Thisissand",u:"https://thisissand.com/",i:"a7wdm9dTLgtVsf6iPmxfGgsJSWshOnap9ANwJr.webp"},
+{n:"digdig.io",u:"https://digdig.io/",i:"aUGuyCoHQrkPgcJkKgjsotmjAWTZPJ6PBq9U94LX.webp"},
+{n:"skribbl",u:"https://skribbl.io/",i:"5jDJZewfBU2c5u4iuVeAhakoKyqwkt.webp"},
+{n:"Wings!",u:"https://wings.io/",i:"CnNiczlS6lwQHtWzjUwjRrYgSK6.webp"},
+{n:"Stomped.io",u:"https://stomped.io",i:"dFgfsQ2NkKMJL82ufH6YCHCeXD.webp"},
+{n:"Buckshot Roulette",u:"https://buckshotroulette.online/game/v11/",i:"WCQvg8YyoBUmGb1JDa7Va8e3ocEgXvfw4.webp"},
+{n:"Starblast",u:"https://starblast.io",i:"Gu9clejJ8blLo9lQ4xaDN8fk.webp"},
+{n:"Jelly Mario",u:"https://jellymar.io",i:"LmFZsmelS59pxQI5nDfCoc.webp"},
+{n:"Tyran.io",u:"https://tyran.io",i:"IVx5lzMstsmEFJt7jjGC9.webp"},
+{n:"Arras.io",u:"https://arras.io/",i:"cEyjbRIW4ivv6Od4ze8F06.webp"},
+{n:"mk48.io",u:"https://mk48.io/",i:"tUIGSAbSLeIuUG2zA3FR2K1gaQfGq747u41W.webp"},
+{n:"Bandit.RIP",u:"https://bandit.rip/",i:"0yXCHiQXsbsbTUOs3gyqTWpDm.webp"},
+{n:"Deeeep.io",u:"https://beta.deeeep.io",i:"lAgMGuQnJK2zLrS.webp"},
+{n:"ev.io",u:"https://ev.io",i:"wERFGYINkYoUCgBrfg7yNammi.webp"},
+{n:"Territorial.io",u:"https://territorial.io",i:"vYJyEC2xtegW.webp"},
+{n:"Minecraft Classic",u:"https://classic.minecraft.net",i:"3Kh4tMEALEgwVNjz4sADYN3O1JYjN9isBM2e5.webp"},
+{n:"YoHoHo.io",u:"https://yohoho.io/",i:"Dfkv2lXLnj3T6BxI5ZVzqb7jWMEBcVbfPGtrCu.webp"},
+{n:"AntWar.io",u:"https://antwar.io/",i:"plEVrwtgbA63yuquZQ9qweipNcG.webp"},
+{n:"Tetr.io",u:"https://tetr.io/",i:"QJXz6RGCknSqQmh6it2V.jpg"},
+{n:"florr.io",u:"https://florr.io",i:"cW3J1DBKVmOazqo2mvQ24pIDIz1dS6cztZ7wBTzh.webp"},
+{n:"Rocket Bot Royale",u:"https://rocketbotroyale2.winterpixel.io/",i:"efg6SmIyPN7p3AtejDnzKtByO6.webp"},
+{n:"Powerline.IO",u:"https://powerline.io",i:"nYCSOMhVskOJapck6QyKgFWmd.webp"},
+{n:"bloxd.io",u:"https://bloxd.io",i:"CZZLaa9CE4E0q2wx95jnS.webp"},
+{n:"1v1.LOL",u:"https://1v1.lol",i:"UQFryp4dnh1hfWhqpSboSrlumGoxQVhjZmG.webp"},
+{n:"8 Ball Pool",u:"https://8ball-pool.io",i:"26yFdQlMIDyFRzRofLTAlDr1guYj4reZ.webp"},
+{n:"A Dark Room",u:"https://adarkroom.doublespeakgames.com",i:"I66Y3An38PJoMm.webp"},
+{n:"Adventure Capitalist",u:"https://than1089.github.io/adventure-capitalist/",i:"ezYyFLlXzCR90.webp"},
+{n:"Agar.io",u:"https://agar.io",i:"sIEICm5FB4hcLZEIeW7hUFnJUZuath.webp"},
+{n:"Basketball Bros",u:"https://www.basketbros.io/",i:"RImqZviVlh0z4yk.webp"},
+{n:"Bitlife",u:"https://xlegends.github.io/bitlife/",i:"ib7MCyXjK0ieEJ6eifbj.webp"},
+{n:"Candy Box",u:"https://candybox2.net",i:"XExhmiCwSPa7I7LntoJpvKxcX1XvtwjUSAILGD.webp"},
+{n:"Celeste PICO-8",u:"https://exok.com/minigames/celeste.html",i:"ApJGvFXWZkQS0gnYmcBw3Uk4Svr.webp"},
+{n:"Clicker Heroes",u:"https://www.clickerheroes.com/play.html",i:"UphAEMVUXvcsata2kj1a96mBnkNxgD6m8FuN.webp"},
+{n:"Chess.com",u:"https://chess.com",i:"YEKw4fRbiRM0FpVJemRGrESM2cOXdmjb4N.webp"},
+{n:"Cookie Clicker",u:"https://orteil.dashnet.org/cookieclicker/",i:"Jb2us7nBqtyxzQxq1nY4BRqx.webp"},
+{n:"Diep.io",u:"https://diep.io/",i:"3usjuHAH7ziAP73Pk7jdbDzSI9Abgoz6cx.webp"},
+{n:"Drift Boss",u:"https://watchdocumentaries.com/wp-content/uploads/games/drift-boss/",i:"5KLvCO3whTOygnhpi5ZGsZvlLpV.webp"},
+{n:"Drift Hunters",u:"https://webglmath.github.io/drift-hunters/",i:"gXsLHqitjVWeWMe1ZpEvEdsPvyGeeM8qtBD7vT.webp"},
+{n:"Friday Night Funkin",u:"https://w8.snokido.com/games/html5/friday-night-funkin/0281/index.html",i:"dehverdBZO1pbf141.webp"},
+{n:"JustFall.LOL",u:"https://justfall.lol",i:"nSpZAHuSQ7PA5TUX7OGAlgiF5troTh.webp"},
+{n:"Krunker",u:"https://krunker.io",i:"egCzCtu63dzQy2k5bgNeJa9G.webp"},
+{n:"Hole.IO",u:"https://hole-io.com/",i:"RKNmMvZrIYumd4pEB5ecBcQFu.webp"},
+{n:"MooMoo.io",u:"https://moomoo.io",i:"o6zsEpgE2mvjmXO2W7kqBPcPETSAGPW4yMVy7SKl.webp"},
+{n:"Paper.io",u:"https://paper-io.com/",i:"jxSJp32JKASDv366hJjf1E9im2WdzGTPSnEQds.webp"},
+{n:"Pokemon Showdown",u:"https://play.pokemonshowdown.com",i:"CW6Cf94UkT4ZQFJxk9BNeow.webp"},
+{n:"Deadshot",u:"https://deadshot.io",i:"5akOw5EHywSFNJBvRm2P3JV8W.webp"},
+{n:"Doodle Jump",u:"https://doodlejump.pro/",i:"KvECUfKqopG2E6oGdFB1q9.webp"},
+{n:"Shell Shockers",u:"https://shellshock.io/",i:"5WEE60ZH8fSicgvl8v.webp"},
+{n:"Slither.io",u:"https://slither.io/",i:"NBM9XWVkWA9kRjIh.webp"},
+{n:"Smash Karts",u:"https://smashkarts.io/",i:"Thqie3x1PmUzmKesC09fHuMNg.webp"},
+{n:"Slope",u:"https://watchdocumentaries.com/wp-content/uploads/games/slope/",i:"wF5lk8QvWTXE0MuOLkjx.webp"},
+{n:"Stumble Guys",u:"https://www.stumbleguys.com/play",i:"SbGgGTQbqmEEENywajH.webp"},
+{n:"Taming.io",u:"https://taming.io/",i:"8kUBRT2E7s8X1m1achybwb8Z7nt3Dv0FYo.webp"},
+{n:"Temple Run 2",u:"https://watchdocumentaries.com/wp-content/uploads/games/temple-run-2/",i:"j7Y7VPU1H0AS6zlaCKeC.webp"},
+{n:"Voxiom.io",u:"https://voxiom.io/",i:"v1GJyOoRjwFpyfpxX2Pilo4KQDdO.webp"},
+{n:"Zombs.io",u:"https://zombs.io/",i:"VXgFyaPRKRJ.webp"},
+{n:"Zombs Royale",u:"https://zombsroyale.io",i:"h9Uwm9HaewzyIL1m.webp"},
+{n:"Crazy Games",u:"https://www.crazygames.com/",i:"pAXxewqpUPfsgl1jD4GUpSIFGZrttm0zGcgne.webp"},
+{n:"Itch.io",u:"https://itch.io",i:"WGBRHH4EP2B4nhBsBEH2Osptm.webp"},
+{n:"Y8 Games",u:"https://y8.com/",i:"Qj3wiqzGYHk0qHzaL2N3Nt7xY5jz6qaROq.webp"},
+{n:"Wordle Unlimited",u:"https://wordleunlimited.org/",i:"OHv1YXMfwymIaBUbQssu1V.webp"},
+{n:"Flappy Bird",u:"https://playcanv.as/p/2OlkUaxF/",i:"ftIvoqd5vxuJItESXf42nf191Jb.jpg"},
+{n:"Google Snake Modded",u:"https://googlesnakemods.com/v/current/",i:"JzWlW0D3D3dB6n.webp"},
+{n:"Two Player Games",u:"https://www.twoplayergames.org/",i:"F8dR7EQReuLSajF.webp"},
+{n:"Windows 96",u:"https://windows96.net",i:"pKSIaVtPXf0qlSz0tc.webp"},
+{n:"Helix Jump",u:"https://helix-jump.game-files.crazygames.com/helix-jump/1/index.html",i:"ztaJ9bbrbW5.webp"},
+{n:"Happy Wheels",u:"https://files.crazygames.com/ruffle/happywheels.html",i:"HnGi9ZRbmUrijbztX1FFclY4DED.webp"},
+{n:"The Impossible Quiz",u:"https://the-impossible-quiz.game-files.crazygames.com/ruffle/theimpossiblequiz.html",i:"oOFgWxrHhCs5vdjfeYIhpsleeDRfAvwVgV.webp"},
+{n:"Age of War",u:"https://age-of-war.game-files.crazygames.com/ruffle/ageofwar.html",i:"am3ePaiAQ99PBS8IO.webp"},
+{n:"Fancy Pants",u:"https://games.crazygames.com/en_US/fancy-pants-adventure-world/index.html",i:"i1DPlYGMAx6koGVOngpZ1eCvan1HXN0Uq2oCGgq.webp"},
+{n:"Madalin Stunt Cars 2",u:"https://games.crazygames.com/en_US/madalin-stunt-cars-2/index.html",i:"740JMQWCHtplnw2Yr1DaGr4xMu3Lo0c8.webp"},
+{n:"Getaway Shootout",u:"https://www.twoplayergames.org/embed/getaway-shootout",i:"1XxmGOM0P8imAywGK.webp"},
+{n:"Wordle",u:"https://www.nytimes.com/games/wordle/index.html",i:"OHv1YXMfwymIaBUbQssu1V.webp"},
+{n:"Connections",u:"https://www.nytimes.com/games/connections",i:"PONI3UCEOnk5Gb3j2fyyoqPF.png"},
+{n:"Gidd.io",u:"https://gidd.io",i:"nvhitd5QGCOEAadIYMhZUChYxs8w38fb.webp"},
+{n:"Half-Life",u:"https://x8bitrain.github.io/webXash/",i:"6u4qKf3VSx35XSqhP6k6mDwjr.webp"},
+{n:"Hordes",u:"https://hordes.io",i:"j8qNuSnIChM.webp"},
+{n:"Cryzen",u:"https://cryzen.io",i:"EWjh0zstVi8wW4By.webp"},
+{n:"Flappy 2048",u:"https://hczhcz.github.io/Flappy-2048/",i:"xWByQ0ZGa7.webp"},
+{n:"BFDIA 5b",u:"https://coppersalts.github.io/HTML5b/",i:"p1ZxLhKoUQw5QNGiF.WEBP"},
+{n:"10 Minutes Till Dawn",u:"https://selenite.cc/semag/10minutestilldawn/index.html",i:"aLO0jaAbxuM6jrPa.png"},
+{n:"Worlds Hardest Game",u:"https://selenite.cc/semag/worldshardestgame/index.html",i:"WY9pIl9e0dteRNiJPzjD.png"},
+{n:"NZ:P",u:"https://nzp.gay",i:"073l646ER8ETp3ePNHR8YcOz3oto.png"},
+{n:"Isleward",u:"https://play.isleward.com",i:"vLOF8KRLe2b7IGB7Er.webp"},
+{n:"Evades",u:"https://evades.io",i:"4jQkZFTIAAhLY3iWmtZEEQJ9J.webp"},
+{n:"Space Plan",u:"https://jhollands.co.uk/spaceplan/",i:"HAY7ZtO6WMXBq8vMNXoWN96mQ2.webp"},
+{n:"Temple of Boom",u:"https://temple-of-boom.github.io/file/",i:"EStt5WLtLq9RKdQ2khFDlUfqn.webp"},
+{n:"Deepest Sword",u:"https://v6p9d9t4.ssl.hwcdn.net/html/4017918/index.html",i:"BfOT1sI5AkS96OYe9aEVqQ8.webp"},
+{n:"Sandboxels",u:"https://v6p9d9t4.ssl.hwcdn.net/html/5808591/index.html",i:"toUKJISngWMeVahqkdnot8OKlveGNAcAYlqcCRZF.webp"},
+{n:"2D Rocket League",u:"https://v6p9d9t4.ssl.hwcdn.net/html/3325334/index.html",i:"R72lK7q9lpFgQsvq.webp"},
+{n:"Among Us Scratch",u:"https://turbowarp.org/523967150/fullscreen",i:"520fuTgX7V0JaIF0LOq5Q8TVUSZ8WwrSn5.webp"},
+{n:"N-Gon",u:"https://landgreen.github.io/sidescroller/",i:"a6XjGvq4PjQ6nmXPVYF.webp"},
+{n:"Web Retro",u:"https://binbashbanana.github.io/webretro/",i:"m6Z56Ept7X52DF4pAUWsfCe.webp"},
+{n:"GBA Emulator",u:"https://gba.js.org/",i:"nSPo4HCfp8W.png"},
+{n:"DOOM",u:"https://archive.org/details/doom-play",i:"xllYoz5Wp8cmNdrXNpdN9EGuncJYjvx4ILdn.webp"},
+{n:"FNAF Web",u:"https://wellsousaaa.github.io/Five-Nights-at-Freddys-Web/",i:"4f0hH5hPQQon61RNl1e6JO.webp"},
+{n:"FNAF 2",u:"https://sussygamedeveloper.github.io/FNAF2/",i:"JmG7En9dZDgnGa8rJ48RDNBfcOve.webp"},
+{n:"FNAF 3",u:"https://sussygamedeveloper.github.io/fnaf3/",i:"Hy2INTae2HMNx9wN1kIGValCclvdyy.webp"},
+{n:"Five Nights at Winston",u:"https://g.deev.is/fnaw/",i:"9I9H3kOedN4.webp"},
+{n:"Goomy Clicker 2",u:"https://idle-js-games.github.io/goomyClicker2/",i:"oCCm0bcCSFZaTFuHay1vCbUFhs5t8.webp"},
+{n:"Bomb Party",u:"https://jklm.fun",i:"CWBrPfSh9GFP5UrHTcDe3.webp"},
+{n:"BuildNow.GG",u:"https://games.crazygames.com/en_US/buildnow-gg/index.html",i:"huKD6xLaIQM5F82XzZrGQdN.webp"},
+{n:"Snowball.io",u:"https://games.crazygames.com/en_US/snowball-io/index.html",i:"TtfIhwVGwhDI4.webp"},
+{n:"Run 3",u:"https://www.coolmathgames.com/0-run-3/play",i:"AudIXhrPFeeG.webp"},
+{n:"Papa's Freezeria",u:"https://www.coolmathgames.com/0-papas-freezeria/play",i:"ttDtf9ZryjeNjr5zViLDrS0.webp"},
+{n:"Big Tower Tiny Square",u:"https://www.coolmathgames.com/0-big-tower-tiny-square/play",i:"8UWHcleeq6WOei.webp"},
+{n:"Marbles Garden",u:"https://www.coolmathgames.com/0-marbles-garden/play",i:"UHW2YgauwjYggAnPXs1ritGcnTA2jBjYoo.webp"},
+{n:"Jacksmith",u:"https://www.coolmathgames.com/0-jacksmith/play",i:"CLkAkhGlrT2EXDwY7jkZvB2BJZsKcQL2p0KKHXW.webp"},
+{n:"Mr. Mine",u:"https://www.coolmathgames.com/0-mr-mine/play",i:"16ltwWyaptopTexpbDPV6vu.webp"},
+{n:"HexArena",u:"https://hexarena.io/",i:"PZwVkJDUvnNdd6Uci5L76PHar.webp"},
+{n:"Lordz.io",u:"https://lordz.io/",i:"YNdtX0VHkgqYkhkCtzugfj5x95wA5Eoi6a9ZFiGl.webp"},
+{n:"Shapez.IO",u:"https://shapez.io",i:"FDDjjdQSrmNWPfc4QcdPFS2Yt.webp"},
+{n:"Sandspiel",u:"https://sandspiel.club/",i:"2Tg4Ld6EBLaIfh.webp"},
+{n:"Narrow One",u:"https://narrow.one",i:"6sR56uZwmyMNAnEA0GujEbJ5Ysr6lzjmQxmhA.webp"},
+{n:"Kirka",u:"https://kirka.io",i:"lbPEL1SVbZykA2Yq2xNzzqxwoWMdnDXt.webp"},
+{n:"Venge",u:"https://venge.io",i:"s4J3kuhTnC6wLxk4nKQ4JCEvyxLfS3.webp"},
+{n:"Tribals.io",u:"https://tribals.io/",i:"940sNfH7YKXeZ5ZRvNmykUliG52P2ywsng6UOj.webp"},
+{n:"Time Shooter 2",u:"https://html5.gamedistribution.com/62a72f2da7cb4b609579a47653546e6a/",i:"gqBQN8WkJDZs4iFPNQa74nsYy0zz.webp"},
+{n:"Moto X3M",u:"https://html5.gamedistribution.com/rvvASMiM/5b0abd4c0faa4f5eb190a9a16d5a1b4c/index.html",i:"KyT5V0ncwGvtwsMpcP7tA0BlOrFzMC5.webp"},
+{n:"Basket Random",u:"https://html5.gamedistribution.com/rvvASMiM/bf1268dccb5d43e7970bb3edaa54afc8/index.html",i:"DWJDxivN5vbPgpBtz3pfJaEbjBNtxlYSqgo5o6.webp"},
+{n:"Snow Rider 3D",u:"https://html5.gamedistribution.com/rvvASMiM/3b79a8537ebc414fb4f9672a9b8c68c8/index.html",i:"WocOhB52xCTH1HkqLKYjOLFdYX.webp"},
+{n:"Merge Fruit",u:"https://html5.gamedistribution.com/2dee9d404697435aa76111eb4015e1d5/",i:"XKWzQaGW5SncwrXVXqol.webp"},
+{n:"Basketball Stars",u:"https://html5.gamedistribution.com/69d78d071f704fa183d75b4114ae40ec/",i:"I7dWxmZQQ1GttwQ1qnE90tr0Vigp.webp"},
+{n:"Rooftop Snipers",u:"https://html5.gamedistribution.com/rvvASMiM/c3a70ae98547407a92ebedca8b79fdfa/index.html",i:"6DzOFzgjYBv.webp"},
+{n:"Rooftop Snipers 2",u:"https://h5cdn.github.io/s6/rooftop-snipers-2/",i:"1Gzm5Ojx7m4lqZJHAImm58072eAxs8ETwn2.webp"},
+{n:"Tunnel Rush",u:"https://5dd2e8e4-015f-11ea-ad56-9cb6d0d995f7.poki-gdn.com/5627efae-e960-407d-82a5-3da708eb4e68/index.html",i:"mZ9YqzkKgyiKK344wpTUBuoy.webp"},
+{n:"There Is No Game",u:"https://5dd2d607-015f-11ea-ad56-9cb6d0d995f7.poki-gdn.com/38959ae1-110b-49ab-86ae-df425fd7862a/index.html",i:"VkdnejapW0ldLPP.webp"},
+{n:"Crossy Road",u:"https://5dd2e1e3-015f-11ea-ad56-9cb6d0d995f7.poki-gdn.com/169dc11d-e718-4b36-9e60-d5ed5bc07a31/index.html",i:"FpjNLB0Rn1B65rBKxVfBnoZmUvCO7YvhS7leBv.webp"},
+{n:"G-Switch",u:"https://5dd24442-015f-11ea-ad56-9cb6d0d995f7.poki-gdn.com/4f2c69b4-3edc-4cd7-a078-efd3d1ea9fb5/index.html",i:"k16sqwO5kmK7Zlbtpb.webp"},
+{n:"Geforce NOW",u:"https://play.geforcenow.com",i:"ujYjCcGzm7ZKTxAZjNAVoqFcyfQdgT4dRZi3G.webp"},
+{n:"Tube Jumpers",u:"https://unblocked76.github.io/tube-jumpers/",i:"K4ZKfH7gWvVdEFZWzYgm8v0Z5sdrDbsIKxee.webp"},
+{n:"Google Feud",u:"https://googlefeud.com/",i:"ZlWVrLjTb2ca.webp"},
+{n:"Addicting Games",u:"https://www.addictinggames.com/",i:"A7lp5CU24OhVxZ.webp"},
+{n:"Lostgamer",u:"https://lostgamer.io",i:"V4VszdrXInt3UIQBmFUf.webp"},
+{n:"Gladihoppers",u:"https://bonbang.github.io/store99/gladihoppers/index.html",i:"OUNcdGsBug0KNH.webp"},
+{n:"Earn to Die",u:"https://games-online.io/game/EarnToDie/index.html",i:"82SjsVV8EmtEo.webp"},
+{n:"Basketball Legends",u:"https://www.basketballlegends.fun/gamedata/basketball-legends-2020",i:"adbzrvA7BtWfS61qRvfAXIf7LgPGgO3pPqhOtZPS.webp"},
+{n:"Survivor.io",u:"https://html5.gamedistribution.com/rvvASMiM/f1c451e586c04b4c8cba01b0c50d9090/index.html",i:"lKa9r5UOGg0lFFD5zlMsthMa.webp"},
+{n:"Stickman Archero",u:"https://html5.gamedistribution.com/rvvASMiM/3f4c166817ad4fd4b5b05d9adba22fcd/index.html",i:"Gi1YjtpU0m5fvH115TnPsSZJtLtTdGNXgVj.webp"},
+{n:"BTD 4",u:"https://en.gameslol.net/data/bloons-td-4/index.html",i:"7EEZecYIT4eEd.webp"},
+{n:"Duck Life 1",u:"https://www.hoodamath.com/mobile/games/duck-life/game.html",i:"Eqp2X8LKGj0kyrzO6vNSHr6jJZxfL0w1.webp"},
+{n:"Duck Life 2",u:"https://www.hoodamath.com/mobile/games/duck-life-2-world-champion/game.html",i:"Eqp2X8LKGj0kyrzO6vNSHr6jJZxfL0w1.webp"},
+{n:"Duck Life 3",u:"https://www.hoodamath.com/mobile/games/duck-life-3-evolution/game.html",i:"Eqp2X8LKGj0kyrzO6vNSHr6jJZxfL0w1.webp"},
+{n:"Cubes 2048",u:"https://www.crazygames.com/game/cubes-2048-io",i:"Du6DPYGbdT5qjJJLKcpm4S7.webp"},
+{n:"Red Ball 1",u:"https://www.algebrashelper.com/redball",i:"O2XP0ZPJuoc6vBJxEg6Ft.webp"},
+{n:"Red Ball 2",u:"https://www.algebrashelper.com/redball-2",i:"Y4F6lkolVsqdZlLsCfhrW1bevM.webp"},
+{n:"Red Ball 4",u:"https://www.algebrashelper.com/redball-4",i:"SHPOjYCLf0cPYURrb41plsQ0rV.webp"}
 ];
+
 
 function renderGames(el){
   let q='';
-  el.innerHTML=`<div class="mz" style="height:100%">
-    <div class="mz-top"><h2>Games</h2>
-      <input class="mz-q" placeholder="Search games…" autocomplete="off">
-      <button type="button" class="btn pri mz-go">${ico('search',15)}</button>
-    </div>
-    <p style="padding:0 14px 6px;font-size:.72rem;opacity:.5">Tap a game → opens in Browser (proxy)</p>
-    <div class="mz-body" style="padding:8px 12px 16px"><div class="gg" id="ggrid"></div></div>
-  </div>`;
-  const grid=$('#ggrid',el),inp=$('.mz-q',el);
+  let list=WEB_GAMES.slice();
   const colors=['#ef4444','#f59e0b','#10b981','#3b82f6','#8b5cf6','#ec4899','#14b8a6','#f97316'];
-  const openGame=(u)=>{
-    try{
-      window.VMOpenUrl=u;
-      openWin('browser');
-    }catch(err){
-      toast('Could not open: '+err.message);
-    }
+  const root=document.createElement('div');
+  root.style.cssText='display:flex;flex-direction:column;height:100%';
+  el.appendChild(root);
+  const showGrid=()=>{
+    root.innerHTML=`<div class="mz" style="height:100%">
+      <div class="mz-top"><h2>Games</h2>
+        <input class="mz-q" placeholder="Search games…" autocomplete="off">
+      </div>
+      <p style="padding:0 14px 6px;font-size:.72rem;opacity:.5">${WEB_GAMES.length} games · Interstellar icons</p>
+      <div class="mz-body" style="padding:8px 12px 16px"><div class="gg" id="ggrid"></div></div>
+    </div>`;
+    const grid=$('#ggrid',root),inp=$('.mz-q',root);
+    const paint=()=>{
+      const s=q.trim().toLowerCase();
+      list=!s?WEB_GAMES:WEB_GAMES.filter(g=>g.n.toLowerCase().includes(s));
+      if(!list.length){grid.innerHTML='<p style="opacity:.55;padding:20px;text-align:center">No games found</p>';return}
+      grid.innerHTML=list.map((g,i)=>{
+        const c=colors[i%colors.length];
+        const letter=(g.n.replace(/[^a-zA-Z0-9]/g,'')[0]||'?').toUpperCase();
+        const name=g.n.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+        const src=g.i?(GAME_ICON_BASE+g.i):'';
+        return `<button type="button" class="game" data-i="${i}">
+          <div class="cover" style="background:linear-gradient(160deg,${c}88,#12141c 70%)">
+            ${src?`<img src="${src}" alt="" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">`:''}
+            <span style="display:${src?'none':'grid'};place-items:center;width:56px;height:56px;border-radius:14px;background:rgba(0,0,0,.25);font-size:1.35rem;font-weight:800;color:#fff">${letter}</span>
+          </div>
+          <div class="meta"><b>${name}</b><small>Play</small></div>
+        </button>`;
+      }).join('');
+    };
+    grid.onclick=e=>{
+      const card=e.target.closest('.game');
+      if(!card)return;
+      const g=list[+card.dataset.i];
+      if(g)showPlay(g);
+    };
+    inp.addEventListener('input',()=>{q=inp.value;paint()});
+    paint();
   };
-  const paint=()=>{
-    const s=q.trim().toLowerCase();
-    const list=!s?WEB_GAMES:WEB_GAMES.filter(g=>g.n.toLowerCase().includes(s));
-    if(!list.length){grid.innerHTML='<p style="opacity:.55;padding:20px;text-align:center">No games found</p>';return}
-    grid.innerHTML=list.map((g,i)=>{
-      const c=colors[i%colors.length];
-      const letter=(g.n.replace(/[^a-zA-Z0-9]/g,'')[0]||'?').toUpperCase();
-      const name=g.n.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
-      return `<button type="button" class="game" data-i="${i}" style="text-align:left;width:100%">
-        <div class="cover" style="background:linear-gradient(145deg,${c}cc,#111);color:#fff;font-size:1.4rem;font-weight:700">${letter}</div>
-        <div class="meta"><b>${name}</b><small>Play</small></div>
-      </button>`;
-    }).join('');
+  const showPlay=async(g)=>{
+    root.innerHTML=`<div style="display:flex;flex-direction:column;height:100%">
+      <div style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line);flex:none;background:rgba(255,255,255,.03)">
+        <button type="button" class="btn g-back" style="padding:8px 12px">${ico('left',14)} Back</button>
+        <b style="flex:1;font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${g.n.replace(/</g,'')}</b>
+        <button type="button" class="btn g-reload" title="Reload">${ico('reload',14)}</button>
+      </div>
+      <div class="frame-wrap" style="flex:1;min-height:0;position:relative;background:#0a0a0f">
+        <div class="proxy-status g-status">Loading game…</div>
+        <iframe class="g-frame" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-downloads allow-pointer-lock" allow="fullscreen; gamepad; autoplay" style="width:100%;height:100%;border:0;background:#111"></iframe>
+      </div>
+    </div>`;
+    const frame=$('.g-frame',root),status=$('.g-status',root);
+    const setStatus=(t,show=true)=>{status.textContent=t;status.style.display=show?'grid':'none'};
+    $('.g-back',root).onclick=()=>showGrid();
+    const load=async()=>{
+      try{
+        setStatus('Loading…');
+        await initProxy();
+        frame.src=__uv$config.prefix+__uv$config.encodeUrl(g.u);
+        frame.onload=()=>setStatus('',false);
+        setTimeout(()=>setStatus('',false),12000);
+      }catch(err){setStatus('Proxy error: '+(err.message||err))}
+    };
+    $('.g-reload',root).onclick=load;
+    load();
   };
-  grid.onclick=e=>{
-    const card=e.target.closest('.game');
-    if(!card)return;
-    const i=+card.dataset.i;
-    const g=(!q.trim()?WEB_GAMES:WEB_GAMES.filter(x=>x.n.toLowerCase().includes(q.trim().toLowerCase())))[i];
-    if(g)openGame(g.u);
-  };
-  const search=()=>{q=inp.value;paint()};
-  $('.mz-go',el).onclick=search;
-  inp.addEventListener('input',search);
-  inp.addEventListener('keydown',e=>{if(e.key==='Enter')search()});
-  paint();
+  showGrid();
   return()=>{};
 }
 
@@ -972,10 +1164,20 @@ function renderBrowser(el){
   const go=()=>{const u=normalizeInput(addr.value);if(!u){toast('Type a search or URL');return}navigate(u,{push:true})};
   $('.go',el).onclick=go;
   addr.addEventListener('keydown',e=>{if(e.key==='Enter')go()});
-  btnBack.onclick=()=>{if(hi>0){hi--;navigate(history[hi],{push:false})}};
-  btnFwd.onclick=()=>{if(hi<history.length-1){hi++;navigate(history[hi],{push:false})}};
-  btnReload.onclick=()=>{if(hi>=0)navigate(history[hi],{push:false});else go()};
-  btnHome.onclick=()=>{addr.value='';navigate('https://duckduckgo.com/',{push:true})};
+  const navClick=(fn)=>(e)=>{e.preventDefault();e.stopPropagation();try{fn()}catch(err){console.error(err);toast(String(err.message||err))}};
+  btnBack.onclick=navClick(()=>{if(hi>0){hi--;navigate(history[hi],{push:false})}});
+  btnFwd.onclick=navClick(()=>{if(hi<history.length-1){hi++;navigate(history[hi],{push:false})}});
+  btnReload.onclick=navClick(()=>{if(hi>=0)navigate(history[hi],{push:false});else if(addr.value.trim())go();else navigate('https://duckduckgo.com/',{push:true})});
+  btnHome.onclick=navClick(()=>{
+    addr.value='https://duckduckgo.com/';
+    navigate('https://duckduckgo.com/',{push:true});
+  });
+  // also support touch on stubborn mobile WebViews
+  [btnBack,btnFwd,btnReload,btnHome].forEach(b=>{
+    if(!b)return;
+    b.style.touchAction='manipulation';
+    b.addEventListener('touchend',e=>{e.preventDefault();b.click()}, {passive:false});
+  });
   updateNav();
   initProxy().then(()=>setStatus('<div><b>Proxy ready</b><br><small style="opacity:.65">Search or type a URL, then Go</small></div>'))
     .catch(err=>setStatus(`<div><b>Proxy not ready</b><br><small style="opacity:.7">${String(err.message||err)}</small></div>`));
@@ -1030,7 +1232,7 @@ function renderSettings(el){
   </div>
   <div class="sec"><h4>Media</h4>
     <div class="row"><span>Fuente de películas</span><input class="tf src" value="${movieBase()}"></div>
-    <div class="row"><span>Música</span><span style="opacity:.55">JioSaavn 320k</span></div>
+    <div class="row"><span>Música</span><span style="opacity:.55">TuneFree</span></div>
     <div class="row"><span>Biblioteca música</span><button class="btn dl" id="clrM">Borrar</button></div>
     <div class="row"><span>Lista películas</span><button class="btn dl" id="clrV">Borrar</button></div>
   </div>
@@ -1042,12 +1244,12 @@ function renderSettings(el){
   $('.src',el).onchange=e=>{
     let v=e.target.value.trim().replace(/\/+$/,'');
     if(v&&!/^https?:\/\//i.test(v))v='https://'+v;
-    localStorage.setItem(SKEY,v||'https://www.1flex.me');
+    try{localStorage.setItem(SKEY,v||'https://www.1flex.me')}catch{}
     e.target.value=v||'https://www.1flex.me';
     toast('Fuente guardada');
   };
-  $('#clrM',el).onclick=()=>{localStorage.removeItem('vm_music_lib');toast('Biblioteca de música borrada')};
-  $('#clrV',el).onclick=()=>{localStorage.removeItem('vm_movie_lib');toast('Lista de películas borrada')};
+  $('#clrM',el).onclick=()=>{(function(){try{localStorage.removeItem('vm_music_lib')}catch{}})();toast('Biblioteca de música borrada')};
+  $('#clrV',el).onclick=()=>{(function(){try{localStorage.removeItem('vm_movie_lib')}catch{}})();toast('Lista de películas borrada')};
 }
 const apps={
   movies:{name:'Movies',w:900,h:600,render:renderCatalog},
@@ -1058,19 +1260,24 @@ const apps={
 };
 const openWins={};let zTop=100;
 function raise(w){w.style.zIndex=++zTop}
-function sync(){$$('.dk[data-app]').forEach(d=>d.classList.toggle('open',!!openWins[d.dataset.app]))}
+function sync(){
+  $$('.dk[data-app]').forEach(d=>d.classList.toggle('open',!!openWins[d.dataset.app]));
+  const any=Object.keys(openWins).length>0;
+  const home=document.getElementById('home');
+  if(home) home.classList.toggle('dimmed', any);
+}
 function openWin(id){
-  if(openWins[id]){openWins[id].style.display='flex';raise(openWins[id]);sync();return}
+  if(openWins[id]){openWins[id].style.display='flex';raise(openWins[id]);const home=document.getElementById('home');if(home)home.classList.add('dimmed');sync();return}
   const app=apps[id];if(!app){console.warn('No app',id);return}
   const n=Object.keys(openWins).length;
   const w=document.createElement('section');w.className='win';
   const mobile=innerWidth<=640;
   if(mobile){
-    w.style.cssText='position:fixed;left:0;top:0;width:100vw;height:calc(100dvh - var(--dock-h) - 10px);border-radius:0 0 16px 16px;z-index:5000;display:flex';
+    w.style.cssText='position:fixed;left:0;top:0;right:0;bottom:88px;width:100%;height:auto;z-index:5000;display:flex;background:#0e1018';
   }else{
     w.style.position='fixed';
     w.style.width=Math.min(app.w,innerWidth*.94)+'px';
-    w.style.height=Math.min(app.h,innerHeight*.78)+'px';
+    w.style.height=Math.min(app.h,Math.max(240,innerHeight-120))+'px';
     w.style.left=(40+(n%5)*26)+'px';
     w.style.top=(50+(n%5)*22)+'px';
     w.style.zIndex='5000';
@@ -1085,6 +1292,13 @@ function openWin(id){
     $('.content',w).innerHTML='<div style="padding:20px">Error opening app: '+String(err.message||err)+'</div>';
     console.error(err);
   }
+  // full cover above dock
+  w.style.position='fixed';
+  w.style.left='0';w.style.right='0';w.style.top='0';
+  w.style.bottom='88px';w.style.width='100%';
+  w.style.height='auto';w.style.maxHeight='none';
+  w.style.borderRadius='0';
+  w.style.background='#0e1018';
   openWins[id]=w;raise(w);
   const x=$('.x',w),fs=$('.fs',w),bar=$('.bar',w);
   let isFs=false;
@@ -1103,7 +1317,7 @@ function openWin(id){
       try{
         const p=JSON.parse(w.dataset.prev||'{}');
         if(p.w){w.style.left=p.l;w.style.top=p.t;w.style.width=p.w;w.style.height=p.h;w.style.borderRadius=p.r||'18px';w.style.zIndex='5000'}
-        else if(mobile){w.style.cssText='position:fixed;left:0;top:0;width:100vw;height:calc(100dvh - var(--dock-h) - 10px);border-radius:0 0 16px 16px;z-index:5000;display:flex'}
+        else if(mobile){w.style.cssText='position:fixed;left:0;top:0;right:0;bottom:88px;width:100%;height:auto;z-index:5000;display:flex;background:#0e1018'}
       }catch{}
       fs.innerHTML=ico('expand',14);
     }
@@ -1119,7 +1333,13 @@ function openWin(id){
   sync();
 }
 function closeWin(id){const w=openWins[id];if(!w)return;if(w._cleanup)w._cleanup();w.remove();delete openWins[id];sync()}
-function goHome(){Object.values(openWins).forEach(w=>w.style.display='none');sync()}
+function goHome(){
+  Object.values(openWins).forEach(w=>{w.style.display='none'});
+  const home=document.getElementById('home');
+  if(home){home.classList.remove('dimmed');home.style.visibility='';home.style.opacity='';home.style.pointerEvents=''}
+  // keep dock dots for apps still open in background
+  $$('.dk[data-app]').forEach(d=>d.classList.toggle('open',!!openWins[d.dataset.app]));
+}
 function handleAppClick(e){
   const homeBtn=e.target.closest('[data-action="home"]');
   if(homeBtn){e.preventDefault();goHome();return}
