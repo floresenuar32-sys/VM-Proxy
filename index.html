@@ -295,7 +295,7 @@ svg{vertical-align:middle;flex:none}
     <div id="clock"></div>
     <div id="date"></div>
     <div class="tiles">
-      <div class="tile t-movies" data-app="movies"><span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg></span><div><h3>Movies</h3><p>TMDB · Populares y recomendadas</p></div></div>
+      <div class="tile t-movies" data-app="movies"><span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg></span><div><h3>Movies</h3><p>1Flex · Populares y recomendadas</p></div></div>
       <div class="tile t-games" data-app="games"><span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6.5" width="19" height="11" rx="5.5"/><path d="M7.5 10v4M5.5 12h4"/><circle cx="15.5" cy="11" r="1" fill="currentColor" stroke="none"/><circle cx="18" cy="13.5" r="1" fill="currentColor" stroke="none"/></svg></span><div><h3>Games</h3><p>Play now</p></div></div>
       <div class="tile t-music" data-app="music"><span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span><div><h3>Music</h3><p>TuneFree · recomendadas</p></div></div>
       <div class="tile t-browser" data-app="browser"><span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></svg></span><div><h3>Browser</h3><p>Proxy connected</p></div></div>
@@ -597,7 +597,7 @@ function renderMusic(el){
   let tab = 'rec';
   let searchResults = [], recResults = [], recBusy = false;
   const audio = new Audio();
-  audio.preload = 'none';
+  audio.preload = 'auto';
 
   el.innerHTML = `<div class="mz" style="height:100%">
     <div class="mz-top"><h2>Music</h2>
@@ -708,6 +708,10 @@ function renderMusic(el){
     cur = item; idx = list.findIndex(x => x.id === item.id);
     try { audio.pause(); } catch {}
     audio.src = url;
+    try { audio.load(); } catch {}
+    const resetToStart = () => { try { audio.currentTime = 0; } catch {} };
+    resetToStart();
+    audio.addEventListener('loadedmetadata', resetToStart, { once: true });
     audio.play().then(() => { playing = true; setNow(); paint(); })
       .catch(() => { playing = false; setNow(); toast('No se pudo reproducir'); });
     setNow(); paint();
@@ -786,15 +790,16 @@ function renderMusic(el){
   return () => { try { audio.pause(); audio.src = ''; } catch {} };
 }
 
-/* ================= APP: PELÍCULAS (TMDB Proxy) ================= */
-const TMDB_BASE = 'https://movies-proxy.vercel.app/tmdb';
+/* ================= APP: PELÍCULAS (1Flex DB) ================= */
+const ONEFLEX_DB = 'https://db.1flex.org';
 const TMDB_IMG = 'https://image.tmdb.org/t/p/w500';
 
-async function tmdbFetch(path, params = {}) {
-  const query = new URLSearchParams({ language: 'es-ES', ...params });
-  const res = await fetch(`${TMDB_BASE}${path}?${query}`);
-  if (!res.ok) throw new Error('TMDB ' + res.status);
-  return res.json();
+async function oneflexFetch(path, params = {}) {
+  const qs = new URLSearchParams(
+    Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== '')
+  ).toString();
+  const url = `${ONEFLEX_DB}${path}${qs ? (path.includes('?') ? '&' : '?') + qs : ''}`;
+  return fetchJSON(url);
 }
 
 function renderCatalog(el) {
@@ -809,12 +814,13 @@ function renderCatalog(el) {
   el.innerHTML = `<div class="mz">
     <div class="mz-top">
       <h2>Películas</h2>
-      <input class="mz-q" placeholder="Buscar en TMDB…" autocomplete="off">
+      <input class="mz-q" placeholder="Buscar en 1Flex…" autocomplete="off">
       <button class="btn pri mz-go">${ico('search', 15)}</button>
     </div>
     <div class="mz-tabs">
       <button class="on" data-t="pop">Populares</button>
       <button data-t="top">Recomendadas</button>
+      <button data-t="trend">Tendencias</button>
       <button data-t="lib">Mi Lista</button>
     </div>
     <div class="mz-body"></div>
@@ -831,7 +837,7 @@ function renderCatalog(el) {
     if (tab === 'lib') {
       const l = lib();
       body.innerHTML = l.length
-        ? `<div class="mv-grid">${l.map((m, i) => `<div class="poster" data-l="${i}">${m.art ? `<img src="${m.art}" loading="lazy">` : ''}<div class="lbl">${m.title}</div></div>`).join('')}</div>`
+        ? `<div class="mv-grid">${l.map((m, i) => `<div class="poster" data-l="${i}">${m.poster_path ? `<img src="${TMDB_IMG}${m.poster_path}" loading="lazy" alt="">` : ''}<div class="lbl">${m.title}</div></div>`).join('')}</div>`
         : `<div class="mz-empty">Sin guardados. Añade películas desde su ficha.</div>`;
       $$('.poster', body).forEach((p, i) => { p.onclick = () => showDetail(l[i]); });
       return;
@@ -858,9 +864,9 @@ function renderCatalog(el) {
   const load = async (path, params = {}) => {
     busy = true; paint();
     try {
-      const data = await tmdbFetch(path, params);
+      const data = await oneflexFetch(path, params);
       results = (data.results || []).filter(m => m.poster_path);
-    } catch (e) { toast('Error al cargar TMDB'); results = []; }
+    } catch (e) { toast('Error al cargar 1Flex'); results = []; }
     busy = false; paint();
   };
 
@@ -875,7 +881,7 @@ function renderCatalog(el) {
   const showDetail = async (item) => {
     let data = item;
     if (!item.overview) {
-      try { data = await tmdbFetch(`/movie/${item.id}`, { append_to_response: 'credits' }); }
+      try { data = await oneflexFetch(`/movie/${item.id}`, { append_to_response: 'credits' }); }
       catch { toast('No se pudo cargar la ficha'); return; }
     }
 
@@ -902,6 +908,7 @@ function renderCatalog(el) {
     $('.back', el).onclick = () => {
       if (tab === 'pop') load('/movie/popular');
       else if (tab === 'top') load('/movie/top_rated');
+      else if (tab === 'trend') load('/trending/movie/week');
       else paint();
     };
 
@@ -916,7 +923,7 @@ function renderCatalog(el) {
     };
 
     $('.play-full', el).onclick = () => {
-      const url = `https://www.vidy.st/movie/${data.id}`;
+      const url = `https://vidy.st/movie/${data.id}?color=FF0000&overlay=true`;
       el.innerHTML = `<div class="player">
         <div class="player-top">
           <button class="btn back">${ico('back', 15)}</button>
@@ -929,6 +936,7 @@ function renderCatalog(el) {
       $('.back', el).onclick = () => {
         if (tab === 'pop') load('/movie/popular');
         else if (tab === 'top') load('/movie/top_rated');
+        else if (tab === 'trend') load('/trending/movie/week');
         else paint();
       };
     };
@@ -942,6 +950,7 @@ function renderCatalog(el) {
       tab = b.dataset.t;
       if (tab === 'pop') load('/movie/popular');
       else if (tab === 'top') load('/movie/top_rated');
+      else if (tab === 'trend') load('/trending/movie/week');
       else paint();
     };
   });
@@ -1299,7 +1308,7 @@ function renderSettings(el){
     <div class="row col"><span>Theme</span><div class="themes">${Object.keys(themes).map(n=>`<button class="th ${n===state.theme?'on':''}" data-v="${n}"><i class="sw" style="background:${themes[n][0]}"></i>${n}</button>`).join('')}</div></div>
   </div>
   <div class="sec"><h4>Media</h4>
-    <div class="row"><span>Películas</span><span style="opacity:.55">TMDB Proxy</span></div>
+    <div class="row"><span>Películas</span><span style="opacity:.55">1Flex DB</span></div>
     <div class="row"><span>Música</span><span style="opacity:.55">TuneFree</span></div>
     <div class="row"><span>Biblioteca música</span><button class="btn dl" id="clrM">Borrar</button></div>
     <div class="row"><span>Lista películas</span><button class="btn dl" id="clrV">Borrar</button></div>
