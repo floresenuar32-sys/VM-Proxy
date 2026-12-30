@@ -150,7 +150,7 @@ svg{vertical-align:middle;flex:none}
 .mz-top{display:flex;align-items:center;gap:8px;padding:10px 12px;flex:none;border-bottom:1px solid var(--line)}
 .mz-top h2{font-size:1rem;flex:none;margin-right:4px}
 .mz-q{flex:1;min-width:0;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:10px;padding:8px 12px;outline:none;font-size:.84rem}
-.mz-tabs{display:flex;gap:6px;padding:8px 12px 0;flex:none;overflow-x:auto;scrollbar-width:none}
+.mz-tabs{display:flex;gap:6px;padding:8px 12px 0;flex:none;overflow-x:auto;scrollbar-width:none;flex:none}
 .mz-tabs button{padding:6px 12px;border-radius:999px;font-size:.76rem;background:rgba(255,255,255,.07);border:1px solid var(--line);flex:none}
 .mz-tabs button.on{background:#fff;color:#111}
 .mz-body{flex:1;min-height:0;overflow:auto;padding:8px 6px 12px}
@@ -295,7 +295,7 @@ svg{vertical-align:middle;flex:none}
     <div id="clock"></div>
     <div id="date"></div>
     <div class="tiles">
-      <div class="tile t-movies" data-app="movies"><span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg></span><div><h3>Movies</h3><p>1Flex · Populares y recomendadas</p></div></div>
+      <div class="tile t-movies" data-app="movies"><span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg></span><div><h3>Movies</h3><p>TMDB · Populares y recomendadas</p></div></div>
       <div class="tile t-games" data-app="games"><span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6.5" width="19" height="11" rx="5.5"/><path d="M7.5 10v4M5.5 12h4"/><circle cx="15.5" cy="11" r="1" fill="currentColor" stroke="none"/><circle cx="18" cy="13.5" r="1" fill="currentColor" stroke="none"/></svg></span><div><h3>Games</h3><p>Play now</p></div></div>
       <div class="tile t-music" data-app="music"><span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span><div><h3>Music</h3><p>Canciones completas · recomendadas</p></div></div>
       <div class="tile t-browser" data-app="browser"><span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></svg></span><div><h3>Browser</h3><p>Proxy connected</p></div></div>
@@ -412,6 +412,18 @@ async function fetchText(url){
 const fetchHTML=u=>fetchText(u);
 async function fetchJSON(u){return JSON.parse(await fetchText(u))}
 
+// Fast path: direct fetch first, then tunnel. Ideal for APIs con CORS (music/movies proxy).
+async function fastJSON(url){
+  try{
+    const r=await fetch(url);
+    if(r.ok){
+      const t=await r.text();
+      if(t&&t.length) return JSON.parse(t);
+    }
+  }catch(e){}
+  try{ return await fetchJSON(url); }catch(e){ return null; }
+}
+
 /* imágenes: directo, con reintento por el túnel a blob */
 function imgEl(u){
   const im=document.createElement('img');
@@ -428,7 +440,7 @@ function imgEl(u){
 }
 function imgHTML(u){return u?`<img src="${u}" loading="lazy" alt="">`:''}
 
-/* ================= REPRODUCTOR PERSISTENTE ================= */
+/* ================= REPRODUCTOR PERSISTENTE (pill del dock) ================= */
 const MKEY='vm_music_lib';
 const mLib=()=>{try{return JSON.parse((function(){try{return localStorage.getItem(MKEY)}catch{return null}})())||[]}catch{return[]}};
 const mSave=v=>localStorage.setItem(MKEY,JSON.stringify(v.slice(0,400)));
@@ -528,71 +540,65 @@ function safeLSDel(k){try{localStorage.removeItem(k)}catch{}}
 const GD_BASE='https://music-api.gdstudio.xyz/api.php';
 const GD_SOURCES=['netease','tencent','kuwo','kugou','migu'];
 
-async function gdSearch(name, source){
-  const url=`${GD_BASE}?types=search&source=${source}&name=${encodeURIComponent(name)}&count=10&pages=1`;
-  const arr=await fetchJSON(url);
-  return Array.isArray(arr)?arr:[];
-}
-async function gdUrl(source,id,br){
-  const url=`${GD_BASE}?types=url&source=${source}&id=${encodeURIComponent(id)}&br=${br||'320'}`;
-  const j=await fetchJSON(url);
-  return j&&j.url?j.url:null;
+async function gdSearch(keyword, source='netease', count=25){
+  try{
+    const url=`${GD_BASE}?types=search&source=${source}&name=${encodeURIComponent(keyword)}&count=${count}&pages=1`;
+    const arr=await fastJSON(url);
+    if(!Array.isArray(arr)) return [];
+    return arr.map(t=>({
+      id:String(t.id), source,
+      title:t.name||t.title||'Unknown',
+      artist:Array.isArray(t.artist)?t.artist.join(', '):(t.artist||''),
+      album:t.album||'',
+      pic:t.pic_id?`https://p1.music.126.net/${t.pic_id}.jpg`:(t.pic||''),
+      duration:t.duration||0,
+      previewUrl:null
+    }));
+  }catch(e){ return []; }
 }
 
-async function searchMusicTuneFree(keyword){
-  // 1) TuneHub (NetEase)
-  try{
-    const data=await fetchJSON(`https://music-dl.sayqz.com/api/?type=search&source=netease&keyword=${encodeURIComponent(keyword)}&limit=30`);
-    if(data&&data.code===200&&Array.isArray(data.data)&&data.data.length){
-      return data.data.map(t=>({
-        id:String(t.id), title:t.name, artist:t.artist||'', album:t.album||'',
-        pic:t.pic||'', duration:t.duration||0, previewUrl:null
-      }));
+async function searchMusic(keyword){
+  const out=[], seen=new Set();
+  const ne=await gdSearch(keyword,'netease',25);
+  for(const t of ne){ const k='netease:'+t.id; if(!seen.has(k)){ seen.add(k); out.push(t);} }
+  if(out.length<10){
+    for(const src of ['tencent','kuwo','kugou','migu']){
+      const arr=await gdSearch(keyword,src,10);
+      for(const t of arr){ const k=src+':'+t.id; if(!seen.has(k)){ seen.add(k); out.push(t);} }
+      if(out.length>=30) break;
     }
-  }catch(e){}
-  // 2) GDStudio NetEase
-  try{
-    const arr=await gdSearch(keyword,'netease');
-    if(arr.length){
-      return arr.map(t=>({
-        id:String(t.id), title:t.name,
-        artist:Array.isArray(t.artist)?t.artist.join(', '):(t.artist||''),
-        album:t.album||'', pic:t.pic_id?`https://p1.music.126.net/${t.pic_id}.jpg`:'',
-        duration:t.duration||0, previewUrl:null
-      }));
-    }
-  }catch(e){}
-  // 3) Audius (streams completos)
-  try{
-    const j=await fetchJSON(`https://api.audius.co/v1/tracks/search?query=${encodeURIComponent(keyword)}&limit=25&app_name=VM`);
-    const arr=(j&&j.data)||[];
-    const out=[];
-    for(const t of arr){
-      if(!t.is_streamable) continue;
-      const streamUrl=(t.stream&&t.stream.url)||`https://api.audius.co/v1/tracks/${t.id}/stream?app_name=VM`;
-      out.push({
-        id:'aud_'+t.id, title:t.title,
-        artist:(t.user&&t.user.name)||'Audius',
-        album:t.genre||'',
-        pic:(t.artwork&&t.artwork['480x480'])||'',
-        duration:t.duration||0,
-        previewUrl:streamUrl
-      });
-    }
-    if(out.length) return out;
-  }catch(e){}
-  return [];
+  }
+  if(out.length<5){
+    try{
+      const j=await fastJSON(`https://api.audius.co/v1/tracks/search?query=${encodeURIComponent(keyword)}&limit=15&app_name=VM`);
+      const arr=(j&&j.data)||[];
+      for(const t of arr){
+        if(!t.is_streamable) continue;
+        const streamUrl=(t.stream&&t.stream.url)||`https://api.audius.co/v1/tracks/${t.id}/stream?app_name=VM`;
+        out.push({
+          id:'aud_'+t.id, source:'audius',
+          title:t.title,
+          artist:(t.user&&t.user.name)||'Audius',
+          album:t.genre||'',
+          pic:(t.artwork&&t.artwork['480x480'])||'',
+          duration:t.duration||0,
+          previewUrl:streamUrl
+        });
+      }
+    }catch(e){}
+  }
+  return out.slice(0,40);
 }
 
 async function getRecommendedMusic(){
   const terms=['top hits','éxitos pop','latin hits','trending songs'];
   const seen=new Set(), out=[];
-  const lists=await Promise.all(terms.map(t=>searchMusicTuneFree(t).catch(()=>[])));
+  const lists=await Promise.all(terms.map(t=>searchMusic(t).catch(()=>[])));
   const max=Math.max(0,...lists.map(l=>l.length));
   for(let i=0;i<max&&out.length<40;i++){
     for(const l of lists){
       const x=l[i]; if(!x) continue;
-      const key=x.id||((x.title||'')+'|'+(x.artist||''));
+      const key=x.source+':'+x.id;
       if(seen.has(key)) continue;
       seen.add(key); out.push(x);
       if(out.length>=40) break;
@@ -601,40 +607,18 @@ async function getRecommendedMusic(){
   return out;
 }
 
-async function getMusicUrlTuneFree(track){
+async function getMusicUrl(track){
   if(track.previewUrl) return track.previewUrl;
-  const title=track.t||track.title||'';
-  const artist=track.a||track.artist||'';
-  // 1) TuneHub info
-  try{
-    const d=await fetchJSON(`https://music-dl.sayqz.com/api/?type=info&source=netease&id=${encodeURIComponent(track.id)}`);
-    const u=d&&(d.url||(d.data&&(d.data.url||(Array.isArray(d.data)&&d.data[0]&&d.data[0].url))));
-    if(u) return u;
-  }catch(e){}
-  // 2) TuneHub apiSongUrlV1
-  try{
-    const d=await fetchJSON(`https://music-dl.sayqz.com/api/?type=apiSongUrlV1&id=${encodeURIComponent(track.id)}&level=exhigh&cookie=MUSIC_U=aadead`);
-    const u=d&&d.data&&d.data[0]&&d.data[0].url;
-    if(u) return u;
-  }catch(e){}
-  // 3) GDStudio por título+artista en varias fuentes
-  const query=(title+' '+artist).trim();
-  if(query){
-    for(const src of GD_SOURCES){
+  // 1) GDStudio types=url (devuelve URL completa de 320/192/128 kbps)
+  if(track.source && track.source!=='audius' && track.id){
+    for(const br of ['320','192','128']){
       try{
-        const list=await gdSearch(query,src);
-        if(!list.length) continue;
-        const needle=title.toLowerCase().slice(0,10);
-        let pick=list.find(x=>String(x.name||'').toLowerCase().includes(needle));
-        if(!pick) pick=list[0];
-        let u=await gdUrl(src,pick.id,'320');
-        if(!u) u=await gdUrl(src,pick.id,'192');
-        if(!u) u=await gdUrl(src,pick.id,'128');
-        if(u) return u;
+        const j=await fastJSON(`${GD_BASE}?types=url&source=${track.source}&id=${encodeURIComponent(track.id)}&br=${br}`);
+        if(j && j.url) return j.url;
       }catch(e){}
     }
   }
-  // 4) NetEase outer URL (canción completa para la mayoría de temas gratis)
+  // 2) NetEase outer (último recurso, puede devolver 30s en algunas VIP)
   if(/^\d+$/.test(String(track.id))){
     return `https://music.163.com/song/media/outer/url?id=${track.id}.mp3`;
   }
@@ -642,14 +626,14 @@ async function getMusicUrlTuneFree(track){
 }
 
 function renderMusic(el){
-  let cur = null, playing = false, idx = -1;
-  let tab = 'rec';
-  let searchResults = [], recResults = [], recBusy = false;
-  const audio = new Audio();
-  audio.preload = 'auto';
-  audio.playbackRate = 1.0;
+  let cur=null, playing=false, idx=-1;
+  let tab='rec';
+  let searchResults=[], recResults=[], recBusy=false;
+  const audio=new Audio();
+  audio.preload='auto';
+  audio.playbackRate=1.0;
 
-  el.innerHTML = `<div class="mz" style="height:100%">
+  el.innerHTML=`<div class="mz" style="height:100%">
     <div class="mz-top"><h2>Music</h2>
       <input class="mz-q" placeholder="Search songs, artists…" autocomplete="off">
       <button type="button" class="btn pri mz-go">${ico('search',15)}</button>
@@ -678,202 +662,198 @@ function renderMusic(el){
     </div>
   </div>`;
 
-  const listEl = $('.mlist', el), inp = $('.mz-q', el), hint = $('.m-hint', el);
-  const title = $('.m-title', el), art = $('.m-art', el), covimg = $('.m-covimg', el), pp = $('.m-pp', el), prog = $('.m-prog', el);
-  let liked = []; try { liked = JSON.parse(safeLSGet('vm_liked', '[]')); } catch { liked = []; }
-  const saveLiked = () => safeLSSet('vm_liked', JSON.stringify(liked));
+  const listEl=$('.mlist',el), inp=$('.mz-q',el), hint=$('.m-hint',el);
+  const title=$('.m-title',el), art=$('.m-art',el), covimg=$('.m-covimg',el), pp=$('.m-pp',el), prog=$('.m-prog',el);
+  let liked=[]; try{ liked=JSON.parse(safeLSGet('vm_liked','[]')); }catch{ liked=[]; }
+  const saveLiked=()=>safeLSSet('vm_liked',JSON.stringify(liked));
 
-  const currentList = () => tab === 'liked' ? liked : tab === 'rec' ? recResults : searchResults;
+  const currentList=()=>tab==='liked'?liked:tab==='rec'?recResults:searchResults;
 
-  const setNow = () => {
-    if (!cur) {
-      title.textContent = 'Not playing'; art.textContent = 'Elige una canción';
-      covimg.style.display = 'none'; pp.innerHTML = ico('play', 18); prog.style.width = '0%'; return;
+  const setNow=()=>{
+    if(!cur){
+      title.textContent='Not playing'; art.textContent='Elige una canción';
+      covimg.style.display='none'; pp.innerHTML=ico('play',18); prog.style.width='0%'; return;
     }
-    title.textContent = cur.t; art.textContent = cur.a + (cur.preview ? ' · Preview' : '');
-    if (cur.img) { covimg.src = cur.img; covimg.style.display = 'block'; } else covimg.style.display = 'none';
-    pp.innerHTML = ico(playing ? 'pause' : 'play', 18);
+    title.textContent=cur.t; art.textContent=cur.a;
+    if(cur.img){ covimg.src=cur.img; covimg.style.display='block'; } else covimg.style.display='none';
+    pp.innerHTML=ico(playing?'pause':'play',18);
   };
 
-  const paint = () => {
-    $$('.mz-tabs button', el).forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
-    const rows = currentList();
+  const paint=()=>{
+    $$('.mz-tabs button',el).forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+    const rows=currentList();
 
-    if (tab === 'rec' && recBusy && !rows.length) {
-      listEl.innerHTML = '';
-      hint.style.display = 'block';
-      hint.textContent = 'Cargando recomendaciones…';
+    if(tab==='rec' && recBusy && !rows.length){
+      listEl.innerHTML='';
+      hint.style.display='block';
+      hint.textContent='Cargando recomendaciones…';
       return;
     }
-
-    if (!rows.length) {
-      listEl.innerHTML = '';
-      hint.style.display = 'block';
-      hint.textContent = tab === 'liked'
-        ? 'No liked songs yet'
-        : tab === 'rec'
-          ? 'No hay recomendaciones ahora mismo'
-          : 'Busca cualquier canción o artista';
+    if(!rows.length){
+      listEl.innerHTML='';
+      hint.style.display='block';
+      hint.textContent=tab==='liked'?'No liked songs yet':(tab==='rec'?'No hay recomendaciones ahora mismo':'Busca cualquier canción o artista');
       return;
     }
-
-    hint.style.display = 'none';
-    listEl.innerHTML = rows.map((x, i) => {
-      const on = cur && cur.id === x.id ? ' on' : '';
-      const heart = liked.some(l => l.id === x.id);
+    hint.style.display='none';
+    listEl.innerHTML=rows.map((x,i)=>{
+      const on=cur&&cur.id===x.id?' on':'';
+      const heart=liked.some(l=>l.id===x.id);
       return `<div class="mz-row${on}" data-i="${i}">
-        <div class="mz-art">${x.img ? `<img src="${x.img}" alt="" style="width:100%;height:100%;object-fit:cover">` : '♪'}</div>
-        <div class="mz-info"><b>${(x.t || '').replace(/</g, '')}</b><small>${(x.a || '').replace(/</g, '')}</small></div>
-        <button type="button" class="mz-act m-like" data-id="${x.id}" style="color:${heart ? '#1db954' : 'inherit'}">${ico('heart', 14)}</button>
-        <button type="button" class="mz-act m-playbtn">${ico(cur && cur.id === x.id && playing ? 'pause' : 'play', 14)}</button>
+        <div class="mz-art">${x.img?`<img src="${x.img}" alt="" style="width:100%;height:100%;object-fit:cover">`:'♪'}</div>
+        <div class="mz-info"><b>${(x.t||'').replace(/</g,'')}</b><small>${(x.a||'').replace(/</g,'')}</small></div>
+        <button type="button" class="mz-act m-like" data-id="${x.id}" style="color:${heart?'#1db954':'inherit'}">${ico('heart',14)}</button>
+        <button type="button" class="mz-act m-playbtn">${ico(cur&&cur.id===x.id&&playing?'pause':'play',14)}</button>
       </div>`;
     }).join('');
   };
 
-  const mapTracks = arr => arr.map(x => ({
-    id: x.id,
-    t: x.title,
-    a: x.artist,
-    img: x.pic,
-    previewUrl: x.previewUrl || null
+  const mapTracks=arr=>arr.map(x=>({
+    id:x.id, source:x.source||'netease',
+    t:x.title, a:x.artist, img:x.pic,
+    previewUrl:x.previewUrl||null
   }));
 
-  const loadRec = async () => {
-    if (recBusy) return;
-    recBusy = true;
-    paint();
-    try {
-      const data = await getRecommendedMusic();
-      recResults = mapTracks(data);
-    } catch (e) { recResults = []; }
-    recBusy = false;
-    paint();
+  const loadRec=async()=>{
+    if(recBusy)return;
+    recBusy=true; paint();
+    try{
+      const data=await getRecommendedMusic();
+      recResults=mapTracks(data);
+    }catch(e){ recResults=[]; }
+    recBusy=false; paint();
   };
 
-  const playAt = async (item, list) => {
-    if (!item) return;
-    let url = item.previewUrl;
-    if (!url) url = await getMusicUrlTuneFree(item);
-    if (!url) { toast('No se pudo obtener la URL de esta canción'); return; }
-    cur = item; idx = list.findIndex(x => x.id === item.id);
-    try { audio.pause(); } catch {}
-    audio.src = url;
-    audio.playbackRate = 1.0;
-    try { audio.load(); } catch {}
-    const resetToStart = () => { try { audio.currentTime = 0; } catch {} };
+  const playAt=async(item,list)=>{
+    if(!item)return;
+    let url=item.previewUrl;
+    if(!url) url=await getMusicUrl(item);
+    if(!url){ toast('No se pudo obtener la URL de esta canción'); return; }
+    cur=item; idx=list.findIndex(x=>x.id===item.id);
+    try{ audio.pause(); }catch{}
+    audio.src=url;
+    audio.playbackRate=1.0;
+    try{ audio.load(); }catch{}
+    const resetToStart=()=>{ try{ audio.currentTime=0; }catch{} };
     resetToStart();
-    audio.addEventListener('loadedmetadata', resetToStart, { once: true });
-    audio.play().then(() => { playing = true; setNow(); paint(); })
-      .catch(() => { playing = false; setNow(); toast('No se pudo reproducir'); });
+    audio.addEventListener('loadedmetadata',resetToStart,{once:true});
+    audio.play().then(()=>{ playing=true; setNow(); paint(); })
+      .catch(()=>{ playing=false; setNow(); toast('No se pudo reproducir'); });
     setNow(); paint();
   };
 
-  const search = async () => {
-    const term = inp.value.trim();
-    if (!term) return;
-    tab = 'search';
-    listEl.innerHTML = '<p style="opacity:.5;padding:16px;text-align:center">Searching…</p>';
-    hint.style.display = 'none';
-    try {
-      const data = await searchMusicTuneFree(term);
-      searchResults = mapTracks(data);
-    } catch (err) {
-      searchResults = [];
-    }
+  const search=async()=>{
+    const term=inp.value.trim();
+    if(!term)return;
+    tab='search';
+    listEl.innerHTML='<p style="opacity:.5;padding:16px;text-align:center">Searching…</p>';
+    hint.style.display='none';
+    try{
+      const data=await searchMusic(term);
+      searchResults=mapTracks(data);
+    }catch(err){ searchResults=[]; }
     paint();
-    if (!searchResults.length) toast('No results');
+    if(!searchResults.length) toast('No results');
   };
 
-  listEl.onclick = e => {
-    const like = e.target.closest('.m-like');
-    if (like) {
+  listEl.onclick=e=>{
+    const like=e.target.closest('.m-like');
+    if(like){
       e.stopPropagation();
-      const id = like.dataset.id;
-      const pool = currentList();
-      const item = pool.find(x => x.id === id);
-      if (!item) return;
-      if (liked.some(l => l.id === id)) liked = liked.filter(l => l.id !== id);
+      const id=like.dataset.id;
+      const pool=currentList();
+      const item=pool.find(x=>x.id===id);
+      if(!item)return;
+      if(liked.some(l=>l.id===id)) liked=liked.filter(l=>l.id!==id);
       else liked.push(item);
       saveLiked(); paint(); return;
     }
-    const row = e.target.closest('.mz-row'); if (!row) return;
-    const pool = currentList();
-    playAt(pool[+row.dataset.i], pool);
+    const row=e.target.closest('.mz-row'); if(!row)return;
+    const pool=currentList();
+    playAt(pool[+row.dataset.i],pool);
   };
 
-  $('.m-pp', el).onclick = () => {
-    const pool = currentList();
-    if (!cur) { if (pool[0]) playAt(pool[0], pool); return; }
-    if (playing) { audio.pause(); playing = false; } else { audio.play().then(() => playing = true).catch(() => {}); }
+  $('.m-pp',el).onclick=()=>{
+    const pool=currentList();
+    if(!cur){ if(pool[0]) playAt(pool[0],pool); return; }
+    if(playing){ audio.pause(); playing=false; }
+    else{ audio.play().then(()=>playing=true).catch(()=>{}); }
     setNow(); paint();
   };
-  $('.m-prev', el).onclick = () => {
-    const pool = currentList(); if (!pool.length) return;
-    idx = idx <= 0 ? pool.length - 1 : idx - 1; playAt(pool[idx], pool);
+  $('.m-prev',el).onclick=()=>{
+    const pool=currentList(); if(!pool.length)return;
+    idx=idx<=0?pool.length-1:idx-1; playAt(pool[idx],pool);
   };
-  $('.m-next', el).onclick = () => {
-    const pool = currentList(); if (!pool.length) return;
-    idx = (idx + 1) % pool.length; playAt(pool[idx], pool);
+  $('.m-next',el).onclick=()=>{
+    const pool=currentList(); if(!pool.length)return;
+    idx=(idx+1)%pool.length; playAt(pool[idx],pool);
   };
-  $('.m-vol', el).oninput = e => { audio.volume = +e.target.value; };
-  audio.volume = 0.9;
-  audio.addEventListener('timeupdate', () => {
-    if (audio.duration && isFinite(audio.duration)) prog.style.width = ((audio.currentTime / audio.duration) * 100) + '%';
+  $('.m-vol',el).oninput=e=>{ audio.volume=+e.target.value; };
+  audio.volume=0.9;
+  audio.addEventListener('timeupdate',()=>{
+    if(audio.duration && isFinite(audio.duration)) prog.style.width=((audio.currentTime/audio.duration)*100)+'%';
   });
-  audio.addEventListener('ended', () => {
-    playing = false; setNow(); const pool = currentList();
-    if (pool.length) { idx = (idx + 1) % pool.length; playAt(pool[idx], pool); }
+  audio.addEventListener('ended',()=>{
+    playing=false; setNow();
+    const pool=currentList();
+    if(pool.length){ idx=(idx+1)%pool.length; playAt(pool[idx],pool); }
   });
-  audio.addEventListener('play', () => { playing = true; setNow(); paint(); });
-  audio.addEventListener('pause', () => { playing = false; setNow(); paint(); });
+  audio.addEventListener('play',()=>{ playing=true; setNow(); paint(); });
+  audio.addEventListener('pause',()=>{ playing=false; setNow(); paint(); });
 
-  $('.mz-go', el).onclick = search;
-  inp.addEventListener('keydown', e => { if (e.key === 'Enter') search(); });
+  $('.mz-go',el).onclick=search;
+  inp.addEventListener('keydown',e=>{ if(e.key==='Enter') search(); });
 
-  $$('.mz-tabs button', el).forEach(b => b.onclick = () => {
-    tab = b.dataset.tab;
-    if (tab === 'rec' && !recResults.length && !recBusy) loadRec();
+  $$('.mz-tabs button',el).forEach(b=>b.onclick=()=>{
+    tab=b.dataset.tab;
+    if(tab==='rec' && !recResults.length && !recBusy) loadRec();
     else paint();
   });
 
   loadRec();
 
-  return () => { try { audio.pause(); audio.src = ''; } catch {} };
+  return ()=>{ try{ audio.pause(); audio.src=''; }catch{} };
 }
 
-/* ================= APP: PELÍCULAS (1Flex DB + fallback TMDB) ================= */
-const MOVIE_APIS = ['https://db.1flex.org','https://movies-proxy.vercel.app/tmdb'];
-const TMDB_IMG = 'https://image.tmdb.org/t/p/w500';
+/* ================= APP: PELÍCULAS ================= */
+// Backend de movies.nuxt.space (TMDB proxy). db.1flex.org como secundario.
+const MOVIE_APIS=['https://movies-proxy.vercel.app/tmdb','https://db.1flex.org'];
+const TMDB_IMG='https://image.tmdb.org/t/p/w500';
 
-async function movieFetch(path, params = {}) {
-  const qs = new URLSearchParams(
-    Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== '')
-  ).toString();
-  let last = null;
-  for (const base of MOVIE_APIS) {
-    try {
-      const url = `${base}${path}${qs ? (path.includes('?') ? '&' : '?') + qs : ''}`;
-      const data = await fetchJSON(url);
-      if (data && (Array.isArray(data.results) || data.id || data.title)) return data;
-    } catch (e) { last = e; }
+const MOVIE_PROVIDERS=[
+  { key:'vidy',    label:'Vidy',      movie:id=>`https://vidy.st/movie/${id}?color=FF0000&overlay=true`, tv:id=>`https://vidy.st/tv/${id}?color=FF0000&overlay=true` },
+  { key:'vidsrc',  label:'VidSrc',    movie:id=>`https://vidsrc.to/embed/movie/${id}`,                   tv:id=>`https://vidsrc.to/embed/tv/${id}` },
+  { key:'2embed',  label:'2Embed',    movie:id=>`https://2embed.cc/embed/movie/${id}`,                   tv:id=>`https://2embed.cc/embed/tv/${id}` },
+  { key:'vxyz',    label:'VidSrc.xyz',movie:id=>`https://vidsrc.xyz/embed/movie/${id}`,                  tv:id=>`https://vidsrc.xyz/embed/tv/${id}` }
+];
+
+async function movieFetch(path, params={}){
+  const qs=new URLSearchParams(Object.entries(params).filter(([,v])=>v!==undefined&&v!==null&&v!=='')).toString();
+  let last=null;
+  for(const base of MOVIE_APIS){
+    try{
+      const url=`${base}${path}${qs?(path.includes('?')?'&':'?')+qs:''}`;
+      const data=await fastJSON(url);
+      if(data && (Array.isArray(data.results)||data.id||data.title)) return data;
+    }catch(e){ last=e; }
   }
-  throw last || new Error('Movie API failed');
+  throw last||new Error('Movie API failed');
 }
 
-function renderCatalog(el) {
-  const lkey = 'vm_movie_lib';
-  const lib = () => { try { return JSON.parse(localStorage.getItem(lkey) || '[]'); } catch { return []; } };
-  const save = v => localStorage.setItem(lkey, JSON.stringify(v.slice(0, 200)));
+function renderCatalog(el){
+  const lkey='vm_movie_lib';
+  const lib=()=>{ try{ return JSON.parse(localStorage.getItem(lkey)||'[]'); }catch{ return []; } };
+  const save=v=>localStorage.setItem(lkey,JSON.stringify(v.slice(0,200)));
 
-  let tab = 'pop';
-  let results = [];
-  let busy = false;
+  let tab='pop';
+  let results=[];
+  let busy=false;
 
-  el.innerHTML = `<div class="mz">
+  el.innerHTML=`<div class="mz">
     <div class="mz-top">
       <h2>Películas</h2>
-      <input class="mz-q" placeholder="Buscar en 1Flex…" autocomplete="off">
-      <button class="btn pri mz-go">${ico('search', 15)}</button>
+      <input class="mz-q" placeholder="Buscar películas…" autocomplete="off">
+      <button class="btn pri mz-go">${ico('search',15)}</button>
     </div>
     <div class="mz-tabs">
       <button class="on" data-t="pop">Populares</button>
@@ -884,138 +864,148 @@ function renderCatalog(el) {
     <div class="mz-body"></div>
   </div>`;
 
-  const q = $('.mz-q', el);
-  const body = $('.mz-body', el);
+  const q=$('.mz-q',el);
+  const body=$('.mz-body',el);
 
-  const paint = () => {
-    $$('.mz-tabs button', el).forEach(b => b.classList.toggle('on', b.dataset.t === tab));
-    q.style.display = tab === 'lib' ? 'none' : '';
-    $('.mz-go', el).style.display = tab === 'lib' ? 'none' : '';
+  const paint=()=>{
+    $$('.mz-tabs button',el).forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+    q.style.display=tab==='lib'?'none':'';
+    $('.mz-go',el).style.display=tab==='lib'?'none':'';
 
-    if (tab === 'lib') {
-      const l = lib();
-      body.innerHTML = l.length
-        ? `<div class="mv-grid">${l.map((m, i) => `<div class="poster" data-l="${i}">${m.poster_path ? `<img src="${TMDB_IMG}${m.poster_path}" loading="lazy" alt="">` : ''}<div class="lbl">${m.title}</div></div>`).join('')}</div>`
+    if(tab==='lib'){
+      const l=lib();
+      body.innerHTML=l.length
+        ? `<div class="mv-grid">${l.map((m,i)=>`<div class="poster" data-l="${i}">${m.poster_path?`<img src="${TMDB_IMG}${m.poster_path}" loading="lazy" alt="">`:''}<div class="lbl">${m.title}</div></div>`).join('')}</div>`
         : `<div class="mz-empty">Sin guardados. Añade películas desde su ficha.</div>`;
-      $$('.poster', body).forEach((p, i) => { p.onclick = () => showDetail(l[i]); });
+      $$('.poster',body).forEach((p,i)=>{ p.onclick=()=>showDetail(l[i]); });
       return;
     }
 
-    if (busy) { body.innerHTML = '<div class="mz-empty">Cargando…</div>'; return; }
+    if(busy){ body.innerHTML='<div class="mz-empty">Cargando…</div>'; return; }
 
-    body.innerHTML = `<div class="mv-desc"></div><div class="mv-grid"></div>`;
-    const grid = $('.mv-grid', body);
-    const desc = $('.mv-desc', body);
+    body.innerHTML=`<div class="mv-desc"></div><div class="mv-grid"></div>`;
+    const grid=$('.mv-grid',body);
+    const desc=$('.mv-desc',body);
 
-    if (!results.length) { desc.textContent = 'No hay resultados.'; return; }
+    if(!results.length){ desc.textContent='No hay resultados.'; return; }
 
-    grid.innerHTML = results.map((r, i) => `
+    grid.innerHTML=results.map((r,i)=>`
       <div class="poster" data-r="${i}">
-        ${r.poster_path ? `<img src="${TMDB_IMG}${r.poster_path}" loading="lazy" alt="">` : ''}
-        ${r.vote_average ? `<span class="rate">★ ${r.vote_average.toFixed(1)}</span>` : ''}
-        <div class="lbl"><small>${(r.release_date || '').slice(0, 4)} · ${r.title}</small></div>
+        ${r.poster_path?`<img src="${TMDB_IMG}${r.poster_path}" loading="lazy" alt="">`:''}
+        ${r.vote_average?`<span class="rate">★ ${r.vote_average.toFixed(1)}</span>`:''}
+        <div class="lbl"><small>${(r.release_date||'').slice(0,4)} · ${r.title}</small></div>
       </div>`).join('');
 
-    $$('.poster', body).forEach((p, i) => { p.onclick = () => showDetail(results[i]); });
+    $$('.poster',body).forEach((p,i)=>{ p.onclick=()=>showDetail(results[i]); });
   };
 
-  const load = async (path, params = {}) => {
-    busy = true; paint();
-    try {
-      const data = await movieFetch(path, params);
-      results = (data.results || []).filter(m => m.poster_path);
-    } catch (e) { toast('Error al cargar catálogo'); results = []; }
-    busy = false; paint();
+  const load=async(path,params={})=>{
+    busy=true; paint();
+    try{
+      const data=await movieFetch(path,params);
+      results=(data.results||[]).filter(m=>m.poster_path);
+    }catch(e){ toast('Error al cargar catálogo'); results=[]; }
+    busy=false; paint();
   };
 
-  const doSearch = async () => {
-    const term = q.value.trim();
-    if (!term) return;
-    tab = 'pop';
-    $$('.mz-tabs button', el).forEach(b => b.classList.toggle('on', false));
-    await load('/search/movie', { query: term });
+  const doSearch=async()=>{
+    const term=q.value.trim();
+    if(!term)return;
+    tab='pop';
+    $$('.mz-tabs button',el).forEach(b=>b.classList.toggle('on',false));
+    await load('/search/movie',{ query:term });
   };
 
-  const showDetail = async (item) => {
-    let data = item;
-    if (!item.overview) {
-      try { data = await movieFetch(`/movie/${item.id}`, { append_to_response: 'credits' }); }
-      catch { toast('No se pudo cargar la ficha'); return; }
+  const showDetail=async(item)=>{
+    let data=item;
+    if(!item.overview){
+      try{ data=await movieFetch(`/movie/${item.id}`,{ append_to_response:'credits' }); }
+      catch{ toast('No se pudo cargar la ficha'); return; }
     }
 
-    el.innerHTML = `<div class="detail">
-      <button class="btn back">${ico('back', 15)} Volver</button>
+    el.innerHTML=`<div class="detail">
+      <button class="btn back">${ico('back',15)} Volver</button>
       <div class="dwrap">
-        <div class="dposter">${data.poster_path ? `<img src="${TMDB_IMG}${data.poster_path}" alt="">` : ''}</div>
+        <div class="dposter">${data.poster_path?`<img src="${TMDB_IMG}${data.poster_path}" alt="">`:''}</div>
         <div class="dinfo">
-          <h2>${data.title || item.title}</h2>
+          <h2>${data.title||item.title}</h2>
           <div class="meta">
-            ${(data.release_date || item.release_date || '').slice(0, 4) || '—'}
-            ${data.vote_average ? ` · ★ ${data.vote_average.toFixed(1)}` : ''}
-            ${data.runtime ? ` · ${data.runtime} min` : ''}
+            ${(data.release_date||item.release_date||'').slice(0,4)||'—'}
+            ${data.vote_average?` · ★ ${data.vote_average.toFixed(1)}`:''}
+            ${data.runtime?` · ${data.runtime} min`:''}
           </div>
           <div class="actions">
-            <button class="btn pri play-full">${ico('play', 14, true)} Reproducir</button>
-            <button class="btn dl save-lib">${ico('plus', 14)} Mi Lista</button>
+            <button class="btn pri play-full">${ico('play',14,true)} Reproducir</button>
+            <button class="btn dl save-lib">${ico('plus',14)} Mi Lista</button>
           </div>
         </div>
       </div>
-      <p class="mv-desc" style="margin-top:12px;">${data.overview || 'Sin sinopsis disponible.'}</p>
+      <p class="mv-desc" style="margin-top:12px;">${data.overview||'Sin sinopsis disponible.'}</p>
     </div>`;
 
-    const goBack = () => {
-      if (tab === 'pop') load('/movie/popular');
-      else if (tab === 'top') load('/movie/top_rated');
-      else if (tab === 'trend') load('/trending/movie/week');
+    const goBack=()=>{
+      if(tab==='pop') load('/movie/popular');
+      else if(tab==='top') load('/movie/top_rated');
+      else if(tab==='trend') load('/trending/movie/week');
       else paint();
     };
-    $('.back', el).onclick = goBack;
+    $('.back',el).onclick=goBack;
 
-    $('.save-lib', el).onclick = () => {
-      const l = lib();
-      if (l.some(x => x.id === data.id)) { toast('Ya está en tu lista'); return; }
+    $('.save-lib',el).onclick=()=>{
+      const l=lib();
+      if(l.some(x=>x.id===data.id)){ toast('Ya está en tu lista'); return; }
       l.push({
-        id: data.id, title: data.title, poster_path: data.poster_path,
-        release_date: data.release_date, vote_average: data.vote_average, overview: data.overview
+        id:data.id, title:data.title, poster_path:data.poster_path,
+        release_date:data.release_date, vote_average:data.vote_average, overview:data.overview
       });
       save(l); toast('Guardado en Mi Lista');
     };
 
-    $('.play-full', el).onclick = () => {
-      const url = `https://vidy.st/movie/${data.id}?color=FF0000&overlay=true`;
-      el.innerHTML = `<div class="player">
-        <div class="player-top">
-          <button class="btn back">${ico('back', 15)}</button>
-          <b>${data.title}</b>
-          <button class="btn dl open-br" title="Abrir en navegador">${ico('globe', 14)}</button>
-        </div>
-        <div class="vwrap">
-          <iframe src="${url}" allowfullscreen allow="autoplay; fullscreen; encrypted-media; picture-in-picture" referrerpolicy="origin"></iframe>
-        </div>
-      </div>`;
-      $('.back', el).onclick = goBack;
-      $('.open-br', el).onclick = () => {
-        window.VMOpenUrl = url;
-        openWin('browser');
+    $('.play-full',el).onclick=()=>{
+      let provider=MOVIE_PROVIDERS[0];
+      const renderPlayer=()=>{
+        el.innerHTML=`<div class="player">
+          <div class="player-top">
+            <button class="btn back">${ico('back',15)}</button>
+            <b>${data.title}</b>
+            <button class="btn dl open-br" title="Abrir en navegador">${ico('globe',14)}</button>
+          </div>
+          <div class="mz-tabs" style="flex:none">
+            ${MOVIE_PROVIDERS.map(p=>`<button data-p="${p.key}" class="${p.key===provider.key?'on':''}">${p.label}</button>`).join('')}
+          </div>
+          <div class="vwrap">
+            <iframe src="${provider.movie(data.id)}" allowfullscreen allow="autoplay; fullscreen; encrypted-media; picture-in-picture" referrerpolicy="origin"></iframe>
+          </div>
+        </div>`;
+        $('.back',el).onclick=goBack;
+        $('.open-br',el).onclick=()=>{
+          window.VMOpenUrl=provider.movie(data.id);
+          openWin('browser');
+        };
+        $$('.mz-tabs button',el).forEach(b=>b.onclick=()=>{
+          provider=MOVIE_PROVIDERS.find(p=>p.key===b.dataset.p)||MOVIE_PROVIDERS[0];
+          renderPlayer();
+        });
       };
+      renderPlayer();
     };
   };
 
-  $('.mz-go', el).onclick = doSearch;
-  q.addEventListener('keydown', e => { if (e.key === 'Enter') doSearch(); });
+  $('.mz-go',el).onclick=doSearch;
+  q.addEventListener('keydown',e=>{ if(e.key==='Enter') doSearch(); });
 
-  $$('.mz-tabs button', el).forEach(b => {
-    b.onclick = () => {
-      tab = b.dataset.t;
-      if (tab === 'pop') load('/movie/popular');
-      else if (tab === 'top') load('/movie/top_rated');
-      else if (tab === 'trend') load('/trending/movie/week');
+  $$('.mz-tabs button',el).forEach(b=>{
+    b.onclick=()=>{
+      tab=b.dataset.t;
+      if(tab==='pop') load('/movie/popular');
+      else if(tab==='top') load('/movie/top_rated');
+      else if(tab==='trend') load('/trending/movie/week');
       else paint();
     };
   });
 
   load('/movie/popular');
-  return () => {};
+  return ()=>{};
 }
 
 /* ================= APP: JUEGOS ================= */
@@ -1242,7 +1232,7 @@ function renderGames(el){
     load();
   };
   showGrid();
-  return()=>{};
+  return ()=>{};
 }
 
 function renderBrowser(el){
@@ -1367,8 +1357,8 @@ function renderSettings(el){
     <div class="row col"><span>Theme</span><div class="themes">${Object.keys(themes).map(n=>`<button class="th ${n===state.theme?'on':''}" data-v="${n}"><i class="sw" style="background:${themes[n][0]}"></i>${n}</button>`).join('')}</div></div>
   </div>
   <div class="sec"><h4>Media</h4>
-    <div class="row"><span>Películas</span><span style="opacity:.55">1Flex DB</span></div>
-    <div class="row"><span>Música</span><span style="opacity:.55">Multi-fuente</span></div>
+    <div class="row"><span>Películas</span><span style="opacity:.55">TMDB proxy (movies.nuxt.space)</span></div>
+    <div class="row"><span>Música</span><span style="opacity:.55">Multi-fuente · GDStudio</span></div>
     <div class="row"><span>Biblioteca música</span><button class="btn dl" id="clrM">Borrar</button></div>
     <div class="row"><span>Lista películas</span><button class="btn dl" id="clrV">Borrar</button></div>
   </div>
