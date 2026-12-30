@@ -7,6 +7,7 @@
 <script src="/assets/ultra/bundle.js"></script>
 <script src="/assets/ultra/config.js"></script>
 <script src="/baremux/index.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/crypto-js@4.2.0/crypto-js.min.js"></script>
 <style>
 :root{--accent:#7c5cff;--bg:#0b0c10;--ink:#f2f3f7;--line:rgba(255,255,255,.12);--dock-h:74px}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -56,24 +57,23 @@ button,input{font:inherit;color:inherit;border:none;background:none;cursor:point
 .chips{display:flex;gap:8px;overflow-x:auto;padding:12px 14px 6px;scrollbar-width:none}
 .chip{flex:none;padding:7px 13px;border-radius:999px;font-size:.78rem;background:rgba(255,255,255,.07);border:1px solid var(--line)}
 .chip.on{background:#fff;color:#111}
-.posters{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:11px;padding:8px 14px 20px}
 .poster{aspect-ratio:2/3;border-radius:12px;overflow:hidden;cursor:pointer;position:relative;background:#1a1c26}
-.poster .ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;text-align:center;font-size:.78rem;font-weight:600;gap:8px}
+.poster img{width:100%;height:100%;object-fit:cover;display:block}
 .poster .lbl{position:absolute;left:0;right:0;bottom:0;padding:26px 7px 7px;background:linear-gradient(transparent,rgba(0,0,0,.92));font-size:.72rem;font-weight:600}
 .poster .lbl small{display:block;font-weight:400;opacity:.65;font-size:.62rem;margin-top:2px}
+.poster .rate{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.6);border-radius:7px;padding:2px 6px;font-size:.62rem;font-weight:700;color:#ffd700}
 .detail{padding:16px}.dwrap{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px}
-.dposter{width:150px;aspect-ratio:2/3;border-radius:12px;display:grid;place-items:center;flex:none}
+.dposter{width:150px;aspect-ratio:2/3;border-radius:12px;overflow:hidden;flex:none;background:#1a1c26}
+.dposter img{width:100%;height:100%;object-fit:cover}
 .dinfo{flex:1;min-width:180px}.dinfo h2{font-size:1.3rem;margin-bottom:6px}
-.dinfo .meta{opacity:.55;margin-bottom:10px}.dinfo p{line-height:1.5;margin-bottom:14px;opacity:.88}
+.dinfo .meta{opacity:.55;margin-bottom:10px}
 .actions{display:flex;gap:10px;flex-wrap:wrap}
-.player{position:absolute;inset:0;background:#0a0a0f;display:flex;flex-direction:column;z-index:20}
-.player-top{display:flex;align-items:center;gap:10px;padding:12px 14px}
-.player-screen{flex:1;display:grid;place-items:center;text-align:center;padding:16px}
-.player-controls{padding:14px 16px;background:rgba(0,0,0,.7)}
-.seek{width:100%;margin-bottom:12px;accent-color:var(--accent)}
-.ctrl-row{display:flex;align-items:center;justify-content:center;gap:18px}
-.ctrl-row button{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.12);display:grid;place-items:center}
-.ctrl-row .play-btn{width:56px;height:56px;background:var(--accent)}
+.player{position:absolute;inset:0;background:#000;display:flex;flex-direction:column;z-index:20}
+.player-top{display:flex;align-items:center;gap:10px;padding:10px 12px;flex:none;background:#0a0a0f}
+.player-top b{flex:1;text-align:center;font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vwrap{flex:1;min-height:0;position:relative;background:#000}
+.vwrap iframe{width:100%;height:100%;border:0;background:#000}
+.vmsg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;font-size:.85rem;line-height:1.6;opacity:.8}
 .toast{position:fixed;bottom:calc(var(--dock-h)+16px);left:50%;transform:translateX(-50%);background:rgba(20,22,30,.96);border:1px solid var(--line);padding:12px 16px;border-radius:14px;z-index:10001;font-size:.88rem;display:none;max-width:90vw;text-align:center}
 .toast.show{display:block}
 .dash{display:flex;height:100%}
@@ -100,22 +100,6 @@ button,input{font:inherit;color:inherit;border:none;background:none;cursor:point
 .up:disabled{opacity:.4}
 .recs{display:grid;gap:8px;max-width:360px}
 .rrow{display:flex;justify-content:space-between;padding:12px;border-radius:12px;background:rgba(255,255,255,.05)}
-.sp{display:flex;flex-direction:column;height:100%}
-.sp-top{padding:14px;flex:none}.sp-top h2{font-size:1.15rem}.sp-top p{font-size:.75rem;opacity:.5}
-.sp-list{flex:1;overflow:auto;padding:0 8px 12px}
-.sp-row{display:flex;align-items:center;gap:12px;padding:10px 8px;border-radius:10px;cursor:pointer}
-.sp-row.on,.sp-row:active{background:rgba(255,255,255,.08)}
-.sp-art{width:48px;height:48px;border-radius:8px;display:grid;place-items:center;flex:none;color:#fff}
-.sp-info{flex:1;min-width:0}.sp-info b{display:block;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sp-info small{opacity:.5;font-size:.72rem}.sp-dur{font-size:.72rem;opacity:.45}
-.sp-player{flex:none;padding:12px 14px;border-top:1px solid var(--line);background:rgba(0,0,0,.35)}
-.sp-now{display:flex;align-items:center;gap:10px;margin-bottom:10px}
-.sp-now .cov{width:44px;height:44px;border-radius:8px;display:grid;place-items:center;color:#fff}
-.sp-bar{height:4px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden;margin-bottom:10px}
-.sp-bar i{display:block;height:100%;width:0;background:#1db954}
-.sp-ctl{display:flex;align-items:center;justify-content:center;gap:20px}
-.sp-ctl button{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.1);display:grid;place-items:center}
-.sp-ctl .pp{width:48px;height:48px;background:#1db954;color:#000}
 .br{display:flex;flex-direction:column;height:100%}
 .nb{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--line);flex:none;background:rgba(255,255,255,.03)}
 .nb .nav-btns{display:flex;gap:4px;flex:none}
@@ -136,6 +120,7 @@ button,input{font:inherit;color:inherit;border:none;background:none;cursor:point
 .th{padding:8px 12px;border-radius:10px;border:1px solid var(--line);font-size:.78rem;display:flex;align-items:center;gap:6px}
 .th.on{border-color:var(--accent);color:var(--accent)}
 .sw{width:10px;height:10px;border-radius:50%}
+.row input.tf{background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:9px;padding:7px 10px;outline:none;font-size:.78rem;width:190px}
 svg{vertical-align:middle;flex:none}
 @media(max-width:640px){
   .win{left:0!important;top:0!important;width:100vw!important;height:calc(100dvh - var(--dock-h) - 8px)!important;border-radius:0 0 16px 16px}
@@ -158,7 +143,48 @@ svg{vertical-align:middle;flex:none}
 .gpt-send{width:32px;height:32px;border-radius:50%;background:#ececec;color:#111;display:grid;place-items:center;flex:none}
 .gpt-note{text-align:center;font-size:.68rem;color:#8e8e8e;margin-top:6px}
 
-
+/* ---------- MEDIA ---------- */
+.mz{display:flex;flex-direction:column;height:100%}
+.mz-top{display:flex;align-items:center;gap:8px;padding:10px 12px;flex:none;border-bottom:1px solid var(--line)}
+.mz-top h2{font-size:1rem;flex:none;margin-right:4px}
+.mz-q{flex:1;min-width:0;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:10px;padding:8px 12px;outline:none;font-size:.84rem}
+.mz-tabs{display:flex;gap:6px;padding:8px 12px 0;flex:none;overflow-x:auto;scrollbar-width:none}
+.mz-tabs button{padding:6px 12px;border-radius:999px;font-size:.76rem;background:rgba(255,255,255,.07);border:1px solid var(--line);flex:none}
+.mz-tabs button.on{background:#fff;color:#111}
+.mz-body{flex:1;min-height:0;overflow:auto;padding:8px 6px 12px}
+.mz-row{display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;cursor:pointer}
+.mz-row:hover,.mz-row.on{background:rgba(255,255,255,.08)}
+.mz-art{width:42px;height:42px;border-radius:8px;flex:none;display:grid;place-items:center;background:#2a2f3d;color:#fff;overflow:hidden}
+.mz-art img{width:100%;height:100%;object-fit:cover}
+.mz-info{flex:1;min-width:0}
+.mz-info b{display:block;font-size:.84rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mz-info small{opacity:.5;font-size:.7rem;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mz-act{flex:none;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:rgba(255,255,255,.08)}
+.mz-empty{opacity:.5;font-size:.82rem;text-align:center;padding:26px 16px;line-height:1.7}
+.mz-player{flex:none;padding:10px 12px;border-top:1px solid var(--line);background:rgba(0,0,0,.35)}
+.mz-now{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.mz-now .cov{width:40px;height:40px;border-radius:8px;flex:none;display:grid;place-items:center;background:#2a2f3d;color:#fff;overflow:hidden}
+.mz-now .cov img{width:100%;height:100%;object-fit:cover}
+.mz-now b{display:block;font-size:.84rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.mz-now small{opacity:.5;font-size:.7rem}
+.mz-bar{height:4px;border-radius:4px;background:rgba(255,255,255,.14);overflow:hidden;margin-bottom:8px;cursor:pointer}
+.mz-bar i{display:block;height:100%;width:0;background:#1db954}
+.mz-ctl{display:flex;align-items:center;justify-content:center;gap:16px}
+.mz-ctl button{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.1);display:grid;place-items:center}
+.mz-ctl .pp{width:46px;height:46px;background:#1db954;color:#000}
+.mz-ctl button.on{color:#1db954}
+.mz-vol{display:flex;align-items:center;gap:8px;margin-top:8px}
+.mz-vol input{flex:1;accent-color:#1db954}
+.npill{position:fixed;bottom:calc(var(--dock-h)+18px);left:50%;transform:translateX(-50%);z-index:9999;display:flex;align-items:center;gap:8px;max-width:min(360px,88vw);padding:8px 10px;border-radius:14px;background:rgba(16,18,26,.96);border:1px solid var(--line);box-shadow:0 8px 26px rgba(0,0,0,.5)}
+.npill[hidden]{display:none}
+.npd{width:8px;height:8px;border-radius:50%;background:#1db954;flex:none}
+.npill b{font-size:.76rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.npill button{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:rgba(255,255,255,.1);flex:none}
+.mv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:11px;padding:8px 14px 20px}
+.mv-desc{font-size:.82rem;opacity:.7;padding:0 14px 8px;line-height:1.6}
+.mv-genres{display:flex;gap:7px;overflow-x:auto;padding:8px 14px 4px;scrollbar-width:none}
+.mv-genres button{flex:none;padding:6px 12px;border-radius:999px;font-size:.74rem;background:rgba(255,255,255,.07);border:1px solid var(--line)}
+.mv-genres button.on{background:#fff;color:#111}
 </style>
 </head>
 <body>
@@ -169,9 +195,9 @@ svg{vertical-align:middle;flex:none}
     <div id="clock"></div>
     <div id="date"></div>
     <div class="tiles">
-      <div class="tile t-movies" data-app="movies"><span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg></span><div><h3>Movies</h3><p>Popular library</p></div></div>
+      <div class="tile t-movies" data-app="movies"><span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg></span><div><h3>Movies</h3><p>Netflix-style · 1Flex</p></div></div>
       <div class="tile t-games" data-app="games"><span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6.5" width="19" height="11" rx="5.5"/><path d="M7.5 10v4M5.5 12h4"/><circle cx="15.5" cy="11" r="1" fill="currentColor" stroke="none"/><circle cx="18" cy="13.5" r="1" fill="currentColor" stroke="none"/></svg></span><div><h3>Games</h3><p>Play now</p></div></div>
-      <div class="tile t-music" data-app="music"><span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span><div><h3>Music</h3><p>Like Spotify</p></div></div>
+      <div class="tile t-music" data-app="music"><span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span><div><h3>Music</h3><p>320 kbps · JioSaavn</p></div></div>
       <div class="tile t-browser" data-app="browser"><span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></svg></span><div><h3>Browser</h3><p>Proxy connected</p></div></div>
       <div class="tile t-ai" data-app="ai"><span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16v4M17 18h4"/></svg></span><div><h3>Chat</h3><p>AI assistant</p></div></div>
     </div>
@@ -186,6 +212,7 @@ svg{vertical-align:middle;flex:none}
   <button class="dk" data-app="settings" style="background:#64748b" title="Settings"><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h10M18 18h2"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></svg></span><i class="dot"></i></button>
   <button class="dk" data-app="ai" style="background:linear-gradient(135deg,#7c3aed,#a855f7)" title="Chat"><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16v4M17 18h4"/></svg></span><i class="dot"></i></button>
 </nav>
+<div class="npill" id="npill" hidden><span class="npd"></span><b></b><button class="npp" type="button"></button><button class="npx" type="button">×</button></div>
 <div class="toast" id="toast"></div>
 <script>
 const $= (s,r=document)=>r.querySelector(s);
@@ -211,8 +238,6 @@ const ICON={
   pause:'<rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/>',
   prev:'<path d="M6 5h2v14H6z"/><path d="M18 6v12l-9-6z"/>',
   next:'<path d="M16 5h2v14h-2z"/><path d="M6 6v12l9-6z"/>',
-  rew:'<path d="M11 6v12l-7-6z"/><path d="M20 6v12l-7-6z"/>',
-  ff:'<path d="M4 6v12l7-6z"/><path d="M13 6v12l7-6z"/>',
   up:'<path d="M6 14.5 12 8.5l6 6"/>',
   down:'<path d="M6 9.5 12 15.5l6-6"/>',
   left:'<path d="M14.5 6 8.5 12l6 6"/>',
@@ -226,7 +251,12 @@ const ICON={
   flame:'<path d="M12 3c1 3.5 4.5 5 4.5 9.5A4.5 4.5 0 0 1 12 17a4.5 4.5 0 0 1-4.5-4.5c0-2 1-3.2 2-4.2.2 1.5.8 2.4 1.7 3C11.2 8.5 11.3 6 12 3z"/>',
   shield:'<path d="M12 3l7.5 3v5.5c0 4.5-3.2 8-7.5 9.5-4.3-1.5-7.5-5-7.5-9.5V6z"/>',
   smile:'<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/><path d="M9 9.5h.01M15 9.5h.01"/>',
-  heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'
+  heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  shuffle:'<path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/>',
+  rep:'<path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
+  trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/>'
 };
 const ico=(name,size=18,filled=false)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${filled?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[name]||''}</svg>`;
 
@@ -246,6 +276,214 @@ function tickHome(){
 }
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2600)}
 
+/* ================= TÚNEL SIN CORS (Bare) ================= */
+let bareClient=null;
+async function getBare(){
+  if(bareClient)return bareClient;
+  if(typeof BareMux==='undefined'||!BareMux.BareClient)throw new Error('BareClient no disponible');
+  await initProxy();
+  bareClient=new BareMux.BareClient();
+  return bareClient;
+}
+async function bareText(url){
+  const c=await getBare();
+  const r=await c.fetch(url,{headers:{'Accept':'*/*'}});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  return r.text();
+}
+const PROXIES=[
+  u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u),
+  u=>'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(u),
+  u=>'https://corsproxy.io/?url='+encodeURIComponent(u)
+];
+async function fetchText(url){
+  let last=null;
+  try{const t=await bareText(url);if(t&&t.length>20)return t}catch(e){last=e}
+  for(const p of PROXIES){
+    try{
+      const r=await fetch(p(url));
+      if(!r.ok)throw new Error('HTTP '+r.status);
+      const t=await r.text();
+      if(t&&t.length>20&&!/Deployment Paused/.test(t))return t;
+    }catch(e){last=e}
+  }
+  throw last||new Error('No se pudo descargar');
+}
+const fetchHTML=u=>fetchText(u);
+async function fetchJSON(u){return JSON.parse(await fetchText(u))}
+
+/* imágenes: directo, con reintento por el túnel a blob */
+function imgEl(u){
+  const im=document.createElement('img');
+  im.loading='lazy';im.src=u;
+  im.onerror=async()=>{
+    if(im.dataset.fix)return;im.dataset.fix='1';
+    try{
+      const c=await getBare();
+      const r=await c.fetch(u);
+      im.src=URL.createObjectURL(await r.blob());
+    }catch(e){}
+  };
+  return im;
+}
+function imgHTML(u){return u?`<img src="${u}" loading="lazy" alt="">`:''}
+
+const SKEY='vm_movie_src';
+const movieBase=()=>localStorage.getItem(SKEY)||'https://www.1flex.me';
+
+/* ================= 1FLEX PARSER ================= */
+function parseCards(html){
+  const doc=new DOMParser().parseFromString(html,'text/html');
+  const out=[];
+  doc.querySelectorAll('.item').forEach(it=>{
+    const a=it.querySelector('a.poster')||it.querySelector('a.title');
+    if(!a)return;
+    const href=a.getAttribute('href')||'';
+    const slug=(href.split('/').pop()||'').split('?')[0];
+    if(!slug||slug.length<2)return;
+    if(out.some(x=>x.slug===slug))return;
+    const im=it.querySelector('.poster img');
+    const titleEl=it.querySelector('.title');
+    const meta=[...it.querySelectorAll('.metadata span')].map(s=>s.textContent.trim());
+    const rate=(it.querySelector('.metadata b span')||{}).textContent||'';
+    let art=im?im.getAttribute('src')||'':'';
+    if(art&&art.startsWith('/'))art=movieBase()+art;
+    out.push({
+      slug,
+      title:(titleEl?titleEl.textContent:(im?im.alt:slug)).trim(),
+      art,year:(meta.find(m=>/^\d{4}$/.test(m))||''),
+      rating:rate.trim(),isTV:meta.includes('TV')
+    });
+  });
+  return out;
+}
+async function getPlayUrl(item){
+  if(item.tid)return vidyUrl(item.tid,item.isTV);
+  const base=movieBase();
+  const detail=await fetchHTML(base+'/'+item.slug);
+  const id=(detail.match(/id="play-now"[^>]*data-id="(\d+)"/)||[])[1];
+  if(!id)throw new Error('sin id interno');
+  const watch=await fetchHTML(base+'/watch?id='+id);
+  const tid=(watch.match(/data-tid="(\d+)"/)||[])[1];
+  if(!tid)throw new Error('sin id TMDB');
+  item.tid=tid;
+  return vidyUrl(tid,item.isTV);
+}
+const vidyUrl=(tid,isTV)=>`https://www.vidy.st/${isTV?'tv':'movie'}/${tid}`;
+
+/* ================= MÚSICA: JioSaavn 320k + Audius ================= */
+const unesc=s=>String(s||'').replace(/&quot;/g,'"').replace(/&#039;/g,"'").replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>');
+function desUrl(enc){
+  try{
+    const key=CryptoJS.enc.Utf8.parse('38346591');
+    const d=CryptoJS.DES.decrypt({ciphertext:CryptoJS.enc.Base64.parse(enc)},key,{mode:CryptoJS.mode.ECB,padding:CryptoJS.pad.Pkcs7});
+    const t=d.toString(CryptoJS.enc.Utf8);
+    return t?t.replace(/_(96|160)\.mp4$/,'_320.mp3'):null;
+  }catch(e){return null}
+}
+async function musicSearch(q){
+  const out=[],seen=new Set();
+  try{
+    const u='https://www.jiosaavn.com/api.php?__call=search.getResults&q='+encodeURIComponent(q)+'&_format=json&_marker=0&api_version=4&ctx=web6dot0&n=25';
+    const j=await fetchJSON(u);
+    for(const s of (j.results||[])){
+      const m=s.more_info||{};
+      const url=desUrl(m.encrypted_media_url);
+      if(!url)continue;
+      const title=unesc(s.title);
+      if(seen.has(title+url))continue;
+      seen.add(title+url);
+      const artists=((m.artistMap&&m.artistMap.primary_artists)||[]).map(a=>a.name).join(', ');
+      out.push({
+        title,
+        artist:unesc(artists)||unesc(String(s.subtitle||'').split(' - ')[0])||'JioSaavn',
+        album:unesc(m.album),
+        dur:parseInt(s.duration,10)||0,
+        art:String(s.image||'').replace('150x150','500x500'),
+        url,src:'JioSaavn'
+      });
+    }
+  }catch(e){}
+  if(out.length<8){
+    try{
+      const j=await fetchJSON('https://api.audius.co/v1/tracks/search?query='+encodeURIComponent(q)+'&limit=20&app_name=VM');
+      for(const t of (j.data||[])){
+        if(!t.stream||!t.stream.url||!t.is_streamable)continue;
+        if(seen.has(t.title))continue;seen.add(t.title);
+        out.push({
+          title:t.title,artist:(t.user&&t.user.name)||'Audius',album:'',
+          dur:t.duration||0,art:(t.artwork&&t.artwork['480x480'])||'',
+          url:t.stream.url,src:'Audius'
+        });
+      }
+    }catch(e){}
+  }
+  return out.slice(0,40);
+}
+
+/* ================= REPRODUCTOR PERSISTENTE ================= */
+const MKEY='vm_music_lib';
+const mLib=()=>{try{return JSON.parse(localStorage.getItem(MKEY))||[]}catch{return[]}};
+const mSave=v=>localStorage.setItem(MKEY,JSON.stringify(v.slice(0,400)));
+const MP={audio:new Audio(),i:-1,shuffle:false,repeat:'off',listeners:new Set()};
+MP.audio.preload='auto';MP.audio.volume=.9;
+const mEmit=()=>{
+  const lib=mLib(),t=lib[MP.i],pill=$('#npill');
+  if(pill){
+    if(t){
+      pill.hidden=false;
+      $('b',pill).textContent=t.title+' — '+(t.artist||'');
+      $('.npp',pill).innerHTML=ico(MP.audio.paused?'play':'pause',13,true);
+    }else pill.hidden=true;
+  }
+  MP.listeners.forEach(f=>{try{f()}catch{}});
+};
+MP.audio.addEventListener('timeupdate',mEmit);
+MP.audio.addEventListener('play',mEmit);
+MP.audio.addEventListener('pause',mEmit);
+MP.audio.addEventListener('ended',()=>{
+  if(MP.repeat==='one'){MP.audio.currentTime=0;MP.audio.play().catch(()=>{});return}
+  mNext(true);
+});
+MP.audio.addEventListener('error',async()=>{
+  const lib=mLib(),t=lib[MP.i];
+  if(!t||t._fixed||!/^https?:/.test(t.url))return;
+  t._fixed=1;
+  try{
+    const c=await getBare();
+    const r=await c.fetch(t.url);
+    if(!r.ok)throw 0;
+    const b=URL.createObjectURL(await r.blob());
+    MP.audio.src=b;MP.audio.play().catch(()=>{});
+  }catch(e){toast('No se pudo reproducir esa pista')}
+});
+function mPlay(i){
+  const lib=mLib();if(!lib.length)return;
+  if(i<0||i>=lib.length)i=0;
+  MP.i=i;const t=lib[i];
+  MP.audio.src=t.url;
+  MP.audio.play().catch(()=>toast('Pulsa play otra vez'));
+  mEmit();
+}
+function mNext(auto){
+  const lib=mLib();if(!lib.length)return;
+  if(MP.shuffle)return mPlay(Math.floor(Math.random()*lib.length));
+  if(MP.i>=lib.length-1){if(auto&&MP.repeat==='off')return;return mPlay(0)}
+  mPlay(MP.i+1);
+}
+function mPrev(){
+  const lib=mLib();if(!lib.length)return;
+  if(MP.audio.currentTime>3){MP.audio.currentTime=0;return}
+  mPlay(Math.max(0,MP.i-1));
+}
+function mToggle(){
+  if(!MP.audio.src){mPlay(0);return}
+  MP.audio.paused?MP.audio.play().catch(()=>{}):MP.audio.pause();
+}
+$('.npp').onclick=e=>{e.stopPropagation();mToggle()};
+$('.npx').onclick=e=>{e.stopPropagation();MP.audio.pause();MP.audio.removeAttribute('src');MP.audio.load();MP.i=-1;mEmit()};
+$('#npill').onclick=()=>openWin('music');
+
 /* Proxy same-origin */
 let proxyReady=null;
 function initProxy(){
@@ -255,16 +493,14 @@ function initProxy(){
     if(typeof BareMux==='undefined')throw new Error('BareMux not loaded — check /baremux on server');
     if(typeof __uv$config==='undefined')throw new Error('Ultraviolet config not loaded — check assets/ultra');
     const conn=new BareMux.BareMuxConnection('/baremux/worker.js');
-    // Prefer same-origin Bare (/fq/) — avoids external Wisp status 0 errors
     try{
       await conn.setTransport('/baremod/index.mjs',[{bare:location.origin+'/fq/'}]);
     }catch(e1){
       console.warn('Bare transport failed, trying epoxy', e1);
       await conn.setTransport('/epoxy/index.mjs',[{wisp:'wss://wisp.mercurywork.shop/'}]);
     }
-    const reg=await navigator.serviceWorker.register('/sw.js',{scope:'/'});
+    await navigator.serviceWorker.register('/sw.js',{scope:'/'});
     await navigator.serviceWorker.ready;
-    // ensure controlling
     if(!navigator.serviceWorker.controller){
       await new Promise(r=>{
         navigator.serviceWorker.addEventListener('controllerchange',()=>r(),{once:true});
@@ -277,84 +513,209 @@ function initProxy(){
 }
 initProxy().catch(e=>console.warn('Proxy init:',e));
 
-const colors=['#3b1c4d','#0f3c4c','#4c2a1c','#1c4c2a','#1c2c4c','#4a1c28','#2c1c4a','#1c3a2c','#3a2c1c','#1c1c3a'];
-const GENRE_ICON={Action:'zap','Sci-Fi':'globe',Drama:'moon',Crime:'shield',Comedy:'smile',Romance:'heart',Adventure:'flag',Animation:'star',Fantasy:'flame'};
-const movies=[
-  {t:'Deadpool',y:2016,g:'Action',d:'1h 48m',s:'A mercenary gains healing powers and a twisted sense of humor.'},
-  {t:'The Dark Knight',y:2008,g:'Action',d:'2h 32m',s:'Batman faces the Joker in Gotham.'},
-  {t:'Inception',y:2010,g:'Sci-Fi',d:'2h 28m',s:'A thief enters dreams to plant an idea.'},
-  {t:'Interstellar',y:2014,g:'Sci-Fi',d:'2h 49m',s:'Explorers travel through a wormhole to save humanity.'},
-  {t:'Avengers: Endgame',y:2019,g:'Action',d:'3h 01m',s:'The Avengers try to reverse Thanos.'},
-  {t:'Spider-Man: No Way Home',y:2021,g:'Action',d:'2h 28m',s:'Peter opens the multiverse by mistake.'},
-  {t:'Joker',y:2019,g:'Drama',d:'2h 02m',s:'A comedian spirals into madness.'},
-  {t:'The Matrix',y:1999,g:'Sci-Fi',d:'2h 16m',s:'A hacker discovers the truth about reality.'},
-  {t:'Pulp Fiction',y:1994,g:'Crime',d:'2h 34m',s:'Intersecting crime stories in LA.'},
-  {t:'Forrest Gump',y:1994,g:'Drama',d:'2h 22m',s:'A simple man shapes history by accident.'},
-  {t:'The Shawshank Redemption',y:1994,g:'Drama',d:'2h 22m',s:'Hope inside a prison.'},
-  {t:'Fight Club',y:1999,g:'Drama',d:'2h 19m',s:'An underground club becomes something else.'},
-  {t:'Gladiator',y:2000,g:'Action',d:'2h 35m',s:'A Roman general seeks revenge.'},
-  {t:'The Godfather',y:1972,g:'Crime',d:'2h 55m',s:'A crime family changes hands.'},
-  {t:'Titanic',y:1997,g:'Romance',d:'3h 14m',s:'Love aboard a doomed ship.'},
-  {t:'Avatar',y:2009,g:'Sci-Fi',d:'2h 42m',s:'A marine on Pandora chooses sides.'},
-  {t:'Jurassic Park',y:1993,g:'Adventure',d:'2h 07m',s:'Dinosaurs escape a theme park.'},
-  {t:'The Lion King',y:1994,g:'Animation',d:'1h 28m',s:'A young lion reclaims his throne.'},
-  {t:'Shrek',y:2001,g:'Comedy',d:'1h 30m',s:'An ogre and a donkey go on a quest.'},
-  {t:'Finding Nemo',y:2003,g:'Animation',d:'1h 40m',s:'A clownfish searches for his son.'},
-  {t:'Harry Potter',y:2001,g:'Fantasy',d:'2h 32m',s:'A boy discovers he is a wizard.'},
-  {t:'Black Panther',y:2018,g:'Action',d:'2h 14m',s:'Wakanda faces a new challenger.'},
-  {t:'Dune',y:2021,g:'Sci-Fi',d:'2h 35m',s:'Paul Atreides faces destiny on Arrakis.'},
-  {t:'Top Gun: Maverick',y:2022,g:'Action',d:'2h 11m',s:'Maverick trains pilots for an impossible mission.'},
-  {t:'Oppenheimer',y:2023,g:'Drama',d:'3h 00m',s:'The story of the atomic bomb.'},
-  {t:'Barbie',y:2023,g:'Comedy',d:'1h 54m',s:'Barbie leaves Barbie Land.'},
-  {t:'The Batman',y:2022,g:'Action',d:'2h 56m',s:'Batman hunts a serial killer in Gotham.'},
-  {t:'Everything Everywhere',y:2022,g:'Sci-Fi',d:'2h 19m',s:'A woman saves the multiverse.'}
-].map((m,i)=>({...m,c:colors[i%colors.length],e:GENRE_ICON[m.g]||'film'}));
+/* ================= APP: MÚSICA ================= */
+function renderMusic(el){
+  let tab='lib',results=[],busy=false;
+  el.innerHTML=`<div class="mz">
+    <div class="mz-top"><h2>Music</h2><input class="mz-q" placeholder="Buscar canción o artista…" autocomplete="off"><button class="btn pri mz-go">${ico('search',15)}</button></div>
+    <div class="mz-tabs"><button class="on" data-t="lib">Biblioteca</button><button data-t="find">Descubrir</button></div>
+    <div class="mz-body"></div>
+    <div class="mz-player">
+      <div class="mz-now"><div class="cov"></div><div style="min-width:0"><b class="nt">Nada en reproducción</b><small class="na"></small></div></div>
+      <div class="mz-bar"><i></i></div>
+      <div class="mz-ctl">
+        <button class="sh" title="Aleatorio">${ico('shuffle',15)}</button>
+        <button class="pv">${ico('prev',15,true)}</button>
+        <button class="pp">${ico('play',15,true)}</button>
+        <button class="nx">${ico('next',15,true)}</button>
+        <button class="rp" title="Repetir">${ico('rep',15)}</button>
+      </div>
+      <div class="mz-vol">${ico('music',14)}<input type="range" class="vol" min="0" max="100" value="90"></div>
+    </div>
+  </div>`;
+  const q=$('.mz-q',el),body=$('.mz-body',el);
+  const nt=$('.nt',el),na=$('.na',el),cov=$('.cov',el),bar=$('.mz-bar',el),pp=$('.pp',el),sh=$('.sh',el),rp=$('.rp',el),vol=$('.vol',el);
+  const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 
-function renderCatalog(el){
-  const genres=['All',...new Set(movies.map(m=>m.g))];
-  let cur='All';
-  el.innerHTML=`<div class="chips">${genres.map(g=>`<button class="chip" data-g="${g}">${g}</button>`).join('')}</div><div class="posters"></div>`;
-  const chipBar=$('.chips',el),grid=$('.posters',el);
+  const addTrack=t=>{
+    const lib=mLib();
+    if(lib.some(x=>x.url===t.url)){toast('Ya está en tu biblioteca');return}
+    lib.push(t);mSave(lib);toast('Añadido');
+  };
+  const paintPlayer=()=>{
+    const lib=mLib(),t=lib[MP.i];
+    if(t){
+      nt.textContent=t.title;na.textContent=t.artist||'';
+      cov.innerHTML=t.art?`<img src="${t.art}" alt="" onerror="this.remove()">`:ico('music',18);
+      const d=MP.audio.duration||t.dur||0;
+      bar.firstElementChild.style.width=(d?(MP.audio.currentTime/d*100):0)+'%';
+    }else{nt.textContent='Nada en reproducción';na.textContent='';cov.innerHTML='';bar.firstElementChild.style.width='0'}
+    pp.innerHTML=ico(MP.audio.paused?'play':'pause',15,true);
+    sh.classList.toggle('on',MP.shuffle);rp.classList.toggle('on',MP.repeat!=='off');
+    vol.value=Math.round(MP.audio.volume*100);
+  };
   const paint=()=>{
-    $$('.chip',chipBar).forEach(b=>b.classList.toggle('on',b.dataset.g===cur));
-    const shown=cur==='All'?movies:movies.filter(m=>m.g===cur);
-    grid.innerHTML=shown.map(m=>`<div class="poster" data-i="${movies.indexOf(m)}"><div class="ph" style="background:${m.c}">${ico(m.e,28)}<span style="margin-top:6px">${m.t}</span></div><div class="lbl">${m.t}<small>${m.y} · ${m.g}</small></div></div>`).join('');
+    $$('.mz-tabs button',el).forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+    q.style.display=tab==='find'?'':'none';
+    $('.mz-go',el).style.display=tab==='find'?'':'none';
+    paintPlayer();
+    if(tab==='lib'){
+      const lib=mLib();
+      body.innerHTML=lib.length
+        ? lib.map((t,i)=>`<div class="mz-row ${i===MP.i?'on':''}" data-i="${i}"><div class="mz-art">${t.art?`<img src="${t.art}" alt="" onerror="this.remove()">`:ico('music',16)}</div><div class="mz-info"><b></b><small></small></div><button class="mz-act rm" data-r="${i}">${ico('trash',14)}</button></div>`).join('')
+        : `<div class="mz-empty">Biblioteca vacía.<br>Ve a <b>Descubrir</b> o pega una URL directa (.mp3 / .m3u8).</div>`;
+      $$('.mz-row',body).forEach((row,i)=>{const t=lib[i];$('b',row).textContent=t.title;$('small',row).textContent=t.artist||'';
+        row.onclick=e=>{if(e.target.closest('.rm'))return;mPlay(i)};});
+      $$('.rm',body).forEach(b=>b.onclick=e=>{e.stopPropagation();
+        const l2=mLib();l2.splice(+b.dataset.r,1);mSave(l2);
+        if(+b.dataset.r===MP.i){MP.audio.pause();MP.audio.removeAttribute('src');MP.i=-1}
+        paint();});
+      return;
+    }
+    if(busy){body.innerHTML=`<div class="mz-empty">Buscando…</div>`;return}
+    if(!results.length){body.innerHTML=`<div class="mz-empty">Escribe y pulsa buscar.<br><br>Prueba: <b>bad bunny</b>, <b>daft punk</b>, <b>kesariya</b>, <b>lofi</b></div>`;return}
+    body.innerHTML=results.map((t,i)=>`<div class="mz-row" data-r="${i}"><div class="mz-art">${t.art?`<img src="${t.art}" alt="" onerror="this.remove()">`:ico('music',16)}</div><div class="mz-info"><b></b><small></small></div><span style="font-size:.68rem;opacity:.4;flex:none">${fmt(t.dur)}</span><button class="mz-act add" data-a="${i}">${ico('plus',14)}</button></div>`).join('');
+    $$('.mz-row',body).forEach((row,i)=>{const t=results[i];
+      $('b',row).textContent=t.title;
+      $('small',row).textContent=(t.artist||'')+(t.album?' · '+t.album:'');});
+    $$('.add',body).forEach(b=>b.onclick=e=>{e.stopPropagation();addTrack(results[+b.dataset.a])});
+    $$('.mz-row',body).forEach((row,i)=>row.onclick=()=>{
+      const t=results[i];const lib=mLib();
+      let k=lib.findIndex(x=>x.url===t.url);
+      if(k<0){lib.push(t);mSave(lib);k=lib.length-1}
+      mPlay(k);
+    });
   };
-  const showPlayer=m=>{
-    let progress=0,playing=true,duration=120;
-    el.innerHTML=`<div class="player"><div class="player-top"><button class="btn back">${ico('back',15)} Back</button><b style="flex:1;text-align:center">${m.t}</b></div>
-      <div class="player-screen"><div style="width:160px;height:240px;border-radius:12px;background:${m.c};display:grid;place-items:center">${ico(m.e,56)}</div><div style="opacity:.55;margin-top:12px">Demo player only</div></div>
-      <div class="player-controls"><input type="range" class="seek" min="0" max="${duration}" value="0">
-      <div class="ctrl-row"><button type="button" class="rew">${ico('rew',18,true)}</button><button type="button" class="play-btn">${ico('pause',18,true)}</button><button type="button" class="fwd">${ico('ff',18,true)}</button></div></div></div>`;
-    const seek=$('.seek',el),playBtn=$('.play-btn',el);
-    let timer=setInterval(()=>{if(!playing)return;progress=Math.min(duration,progress+1);seek.value=progress;if(progress>=duration){playing=false;playBtn.innerHTML=ico('play',18,true);clearInterval(timer)}},1000);
-    $('.back',el).onclick=()=>{clearInterval(timer);renderCatalog(el)};
-    playBtn.onclick=e=>{e.stopPropagation();playing=!playing;playBtn.innerHTML=ico(playing?'pause':'play',18,true)};
-    $('.rew',el).onclick=e=>{e.stopPropagation();progress=Math.max(0,progress-10);seek.value=progress};
-    $('.fwd',el).onclick=e=>{e.stopPropagation();progress=Math.min(duration,progress+10);seek.value=progress};
-    seek.oninput=()=>progress=+seek.value;
+  const doSearch=async()=>{
+    const raw=q.value.trim();if(!raw)return;
+    if(/^https?:\/\//i.test(raw)||/\.(mp3|m4a|ogg|opus|flac|m3u8)(\?|$)/i.test(raw)){
+      const url=/^https?:/i.test(raw)?raw:'https://'+raw;
+      addTrack({title:decodeURIComponent(url.split('/').pop()||'Pista'),artist:'URL directa',url,art:'',dur:0});
+      tab='lib';paint();return;
+    }
+    busy=true;paint();
+    try{results=await musicSearch(raw)}catch(e){results=[];toast('Búsqueda fallida: '+e.message)}
+    busy=false;
+    if(!results.length)toast('Sin resultados');
+    paint();
   };
-  const showDetail=m=>{
-    el.innerHTML=`<div class="detail"><button class="btn back">${ico('back',15)} Back</button><div class="dwrap"><div class="dposter" style="background:${m.c}">${ico(m.e,44)}</div>
-      <div class="dinfo"><h2>${m.t}</h2><div class="meta">${m.y} · ${m.g} · ${m.d}</div><p>${m.s}</p>
-      <div class="actions"><button type="button" class="btn pri play">${ico('play',14,true)} Play</button><button type="button" class="btn dl">${ico('download',15)} Download</button></div></div></div></div>`;
-    $('.back',el).onclick=()=>renderCatalog(el);
-    $('.play',el).onclick=e=>{e.stopPropagation();showPlayer(m)};
-    $('.dl',el).onclick=e=>{e.stopPropagation();toast('Demo only — no real downloads')};
-  };
-  chipBar.onclick=e=>{const b=e.target.closest('.chip');if(b){cur=b.dataset.g;paint()}};
-  grid.onclick=e=>{const p=e.target.closest('.poster');if(p)showDetail(movies[+p.dataset.i])};
+  $('.mz-go',el).onclick=doSearch;
+  q.addEventListener('keydown',e=>{if(e.key==='Enter')doSearch()});
+  $$('.mz-tabs button',el).forEach(b=>b.onclick=()=>{tab=b.dataset.t;paint()});
+  pp.onclick=()=>{mToggle();paintPlayer()};
+  $('.nx',el).onclick=()=>{mNext(false);paintPlayer()};
+  $('.pv',el).onclick=()=>{mPrev();paintPlayer()};
+  sh.onclick=()=>{MP.shuffle=!MP.shuffle;paintPlayer()};
+  rp.onclick=()=>{MP.repeat=MP.repeat==='off'?'all':MP.repeat==='all'?'one':'off';paintPlayer()};
+  vol.oninput=()=>MP.audio.volume=vol.value/100;
+  bar.onclick=e=>{const r=bar.getBoundingClientRect();const d=MP.audio.duration||0;if(!d)return;MP.audio.currentTime=((e.clientX-r.left)/r.width)*d};
+  MP.listeners.add(paintPlayer);
   paint();
+  (async()=>{
+    if(!mLib().length){
+      try{results=await musicSearch('top hits');tab='find';paint()}catch(e){}
+    }
+  })();
+  return()=>{MP.listeners.delete(paintPlayer)};
+}
+
+/* ================= APP: PELÍCULAS ================= */
+function renderCatalog(el){
+  const lkey='vm_movie_lib';
+  const lib=()=>{try{return JSON.parse(localStorage.getItem(lkey))||[]}catch{return[]}};
+  const save=v=>localStorage.setItem(lkey,JSON.stringify(v.slice(0,200)));
+  let tab='browse',results=[],busy=false,genre='';
+  const GENRES=['','Action','Adventure','Animation','Comedy','Crime','Drama','Family','Fantasy','Horror','Mystery','Romance','Sci-Fi','Thriller','War','Western'];
+  el.innerHTML=`<div class="mz">
+    <div class="mz-top"><h2>Movies</h2><input class="mz-q" placeholder="Buscar películas o series…" autocomplete="off"><button class="btn pri mz-go">${ico('search',15)}</button></div>
+    <div class="mz-tabs"><button class="on" data-t="browse">Explorar</button><button data-t="lib">Mi lista</button></div>
+    <div class="mz-body"></div>
+  </div>`;
+  const q=$('.mz-q',el),body=$('.mz-body',el);
+  const paint=()=>{
+    $$('.mz-tabs button',el).forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+    q.style.display=tab==='browse'?'':'none';
+    $('.mz-go',el).style.display=tab==='browse'?'':'none';
+    if(tab==='lib'){
+      const l=lib();
+      body.innerHTML=l.length
+        ? `<div class="mv-grid">${l.map((m,i)=>`<div class="poster" data-l="${i}">${imgHTML(m.art)}<div class="lbl"></div></div>`).join('')}</div>`
+        : `<div class="mz-empty">Sin guardados. Usa el botón + en una ficha o pega una URL .mp4 / .m3u8.</div>`;
+      $$('.poster',body).forEach((p,i)=>{$('.lbl',p).textContent=l[i].title;p.onclick=()=>play(l[i])});
+      return;
+    }
+    body.innerHTML=`<div class="mv-genres">${GENRES.map(g=>`<button data-g="${g}" class="${g===genre?'on':''}">${g||'Todo'}</button>`).join('')}</div><div class="mv-desc"></div><div class="mv-grid"></div>`;
+    $$('.mv-genres button',body).forEach(b=>b.onclick=()=>{genre=b.dataset.g;load()});
+    if(busy){$('.mv-desc',body).textContent='Cargando…';return}
+    const grid=$('.mv-grid',body);
+    grid.innerHTML=results.map((r,i)=>`<div class="poster" data-r="${i}">${imgHTML(r.art)}${r.rating?`<span class="rate">★ ${r.rating}</span>`:''}<div class="lbl"><small></small></div></div>`).join('');
+    $('.mv-desc',body).textContent=results.length?(genre?'Género: '+genre:'Populares en 1Flex'):'Sin resultados.';
+    $$('.poster',body).forEach((p,i)=>{const r=results[i];
+      $('.lbl small',p).textContent=(r.year?r.year+' · ':'')+r.title;
+      p.onclick=()=>detail(r)});
+  };
+  const load=async()=>{
+    busy=true;paint();
+    try{
+      const base=movieBase();
+      const url=genre?`${base}/genre/${genre.toLowerCase()}`:`${base}/movie`;
+      results=parseCards(await fetchHTML(url));
+    }catch(e){results=[];toast('Fuente no responde: '+e.message)}
+    busy=false;paint();
+  };
+  const detail=r=>{
+    el.innerHTML=`<div class="detail"><button class="btn back">${ico('back',15)} Volver</button>
+      <div class="dwrap"><div class="dposter">${imgHTML(r.art)}</div>
+      <div class="dinfo"><h2>${(r.title||'').replace(/</g,'&lt;')}</h2>
+      <div class="meta">${r.year||'—'}${r.rating?' · ★ '+r.rating:''}${r.isTV?' · Serie':''} · 1Flex</div>
+      <div class="actions"><button class="btn pri pl">${ico('play',14,true)} Reproducir</button>
+      <button class="btn dl sv">${ico('plus',14)} Mi lista</button>
+      <button class="btn dl br2">${ico('globe',14)} En navegador</button></div></div></div></div>`;
+    $('.back',el).onclick=paint;
+    $('.sv',el).onclick=()=>{const l=lib();if(l.some(x=>x.slug===r.slug)){toast('Ya está en tu lista');return}l.push(r);save(l);toast('Guardado')};
+    $('.br2',el).onclick=()=>{window.VMOpenUrl=movieBase()+'/'+r.slug;openWin('browser')};
+    $('.pl',el).onclick=()=>play(r);
+  };
+  const play=async item=>{
+    el.innerHTML=`<div class="player"><div class="player-top"><button class="btn back">${ico('back',15)}</button><b>${(item.title||'').replace(/</g,'&lt;')}</b><button class="btn dl br2" title="Navegador">${ico('globe',14)}</button></div><div class="vwrap"><div class="vmsg">Resolviendo reproductor…</div></div></div>`;
+    const wrap=$('.vwrap',el);
+    $('.back',el).onclick=paint;
+    $('.br2',el).onclick=()=>{window.VMOpenUrl=movieBase()+'/'+item.slug;openWin('browser')};
+    if(item.url){wrap.innerHTML=`<video controls autoplay playsinline src="${item.url}" style="width:100%;height:100%"></video>`;return}
+    try{
+      const url=await getPlayUrl(item);
+      wrap.innerHTML=`<iframe src="${url}" allowfullscreen allow="autoplay; fullscreen; encrypted-media; picture-in-picture" referrerpolicy="origin" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-presentation allow-downloads"></iframe>`;
+    }catch(err){
+      wrap.innerHTML=`<div class="vmsg">No se pudo cargar el reproductor.<br><br><small style="opacity:.6">${err.message}</small><br><br><button class="btn pri br3">Abrir en navegador</button></div>`;
+      $('.br3',el).onclick=()=>{window.VMOpenUrl=movieBase()+'/'+item.slug;openWin('browser')};
+    }
+  };
+  const doSearch=async()=>{
+    const raw=q.value.trim();if(!raw)return;
+    if(/^https?:\/\//i.test(raw)||/\.(mp4|webm|m3u8|mkv)(\?|$)/i.test(raw)){
+      const url=/^https?:/i.test(raw)?raw:'https://'+raw;
+      play({title:decodeURIComponent(url.split('/').pop()||'Video'),url});return;
+    }
+    busy=true;paint();
+    try{
+      const html=await fetchHTML(movieBase()+'/search?keywords='+encodeURIComponent(raw));
+      results=parseCards(html);
+    }catch(e){results=[];toast('Búsqueda fallida: '+e.message)}
+    busy=false;paint();
+  };
+  $('.mz-go',el).onclick=doSearch;
+  q.addEventListener('keydown',e=>{if(e.key==='Enter')doSearch()});
+  $$('.mz-tabs button',el).forEach(b=>b.onclick=()=>{tab=b.dataset.t;paint()});
+  load();
+  return()=>{};
 }
 
 
 const WEB_GAMES=[
 {n:"Fancade",u:"https://play.fancade.com"},
-{n:"Amazon Luna",u:"https://luna.amazon.com/"},
 {n:"Gartic Phone",u:"https://garticphone.com"},
 {n:"Newgrounds",u:"https://newgrounds.com/"},
 {n:"Pranx",u:"https://pranx.com/"},
-{n:"Steam Store",u:"https://store.steampowered.com/"},
 {n:"Swordbattle.io",u:"https://swordbattle.io/"},
 {n:"Stabfish.io",u:"https://stabfish.io/"},
 {n:"Dynast.io",u:"https://dynast.io"},
@@ -413,7 +774,6 @@ const WEB_GAMES=[
 {n:"Slither.io",u:"https://slither.io/"},
 {n:"Smash Karts",u:"https://smashkarts.io/"},
 {n:"Slope",u:"https://watchdocumentaries.com/wp-content/uploads/games/slope/"},
-{n:"Snowball.io",u:"https://games.crazygames.com/en_US/snowball-io/index.html"},
 {n:"Stumble Guys",u:"https://www.stumbleguys.com/play"},
 {n:"Taming.io",u:"https://taming.io/"},
 {n:"Temple Run 2",u:"https://watchdocumentaries.com/wp-content/uploads/games/temple-run-2/"},
@@ -439,31 +799,20 @@ const WEB_GAMES=[
 {n:"Kirka",u:"https://kirka.io"},
 {n:"Venge",u:"https://venge.io"},
 {n:"Tribals.io",u:"https://tribals.io/"},
-{n:"Counter Strike 1.6",u:"https://play-cs.com/en/servers"},
-{n:"Kiomet",u:"https://kiomet.com"},
 {n:"Bomb Party",u:"https://jklm.fun"},
-{n:"BuildNow.GG",u:"https://games.crazygames.com/en_US/buildnow-gg/index.html"},
-{n:"Crossy Road",u:"https://5dd2e1e3-015f-11ea-ad56-9cb6d0d995f7.poki-gdn.com/169dc11d-e718-4b36-9e60-d5ed5bc07a31/index.html"},
-{n:"Tunnel Rush",u:"https://5dd2e8e4-015f-11ea-ad56-9cb6d0d995f7.poki-gdn.com/5627efae-e960-407d-82a5-3da708eb4e68/index.html"},
-{n:"Rooftop Snipers 2",u:"https://h5cdn.github.io/s6/rooftop-snipers-2/"},
-{n:"There Is No Game",u:"https://5dd2d607-015f-11ea-ad56-9cb6d0d995f7.poki-gdn.com/38959ae1-110b-49ab-86ae-df425fd7862a/index.html"},
-{n:"Time Shooter 2",u:"https://html5.gamedistribution.com/62a72f2da7cb4b609579a47653546e6a/"},
-{n:"Moto X3M",u:"https://html5.gamedistribution.com/rvvASMiM/5b0abd4c0faa4f5eb190a9a16d5a1b4c/index.html"},
-{n:"Basket Random",u:"https://html5.gamedistribution.com/rvvASMiM/bf1268dccb5d43e7970bb3edaa54afc8/index.html"},
-{n:"Snow Rider 3D",u:"https://html5.gamedistribution.com/rvvASMiM/3b79a8537ebc414fb4f9672a9b8c68c8/index.html?gd_zone_config=eyJwYXJlbnRVUkwiOiJodHRwczovL3Nub3dyaWRlcjNkLmNvbS8iLCJwYXJlbnREb21haW4iOiJzbm93cmlkZXIzZC5jb20iLCJ0b3BEb21haW4iOiJzbm93cmlkZXIzZC5jb20iLCJoYXNJbXByZXNzaW9uIjpmYWxzZSwibG9hZGVyRW5hYmxlZCI6dHJ1ZSwiaG9zdCI6Imh0bWw1LmdhbWVkaXN0cmlidXRpb24uY29tIiwidmVyc2lvbiI6IjEuNS4xNiJ9"},
+{n:"Cookie Clicker",u:"https://orteil.dashnet.org/cookieclicker/"},
 {n:"Run 3",u:"https://www.coolmathgames.com/0-run-3/play"},
 {n:"Papa's Freezeria",u:"https://www.coolmathgames.com/0-papas-freezeria/play"},
 {n:"Big Tower Tiny Square",u:"https://www.coolmathgames.com/0-big-tower-tiny-square/play"},
 {n:"Marbles Garden",u:"https://www.coolmathgames.com/0-marbles-garden/play"},
 {n:"Jacksmith",u:"https://www.coolmathgames.com/0-jacksmith/play"},
 {n:"Mr. Mine",u:"https://www.coolmathgames.com/0-mr-mine/play"},
-{n:"60 Sec Burger Run",u:"https://www.coolmathgames.com/0-60-second-burger-run/play"},
-{n:"Fireboy Watergirl Forest",u:"https://www.coolmathgames.com/sites/default/files/public_games/40034/"},
+{n:"Fireboy Watergirl",u:"https://www.coolmathgames.com/sites/default/files/public_games/40034/"},
 {n:"Helix Jump",u:"https://helix-jump.game-files.crazygames.com/helix-jump/1/index.html"},
 {n:"Happy Wheels",u:"https://files.crazygames.com/ruffle/happywheels.html"},
 {n:"The Impossible Quiz",u:"https://the-impossible-quiz.game-files.crazygames.com/ruffle/theimpossiblequiz.html"},
 {n:"Age of War",u:"https://age-of-war.game-files.crazygames.com/ruffle/ageofwar.html"},
-{n:"Fancy Pants Adventure",u:"https://games.crazygames.com/en_US/fancy-pants-adventure-world/index.html"},
+{n:"Fancy Pants",u:"https://games.crazygames.com/en_US/fancy-pants-adventure-world/index.html"},
 {n:"Madalin Stunt Cars 2",u:"https://games.crazygames.com/en_US/madalin-stunt-cars-2/index.html"},
 {n:"Getaway Shootout",u:"https://www.twoplayergames.org/embed/getaway-shootout"},
 {n:"Wordle",u:"https://www.nytimes.com/games/wordle/index.html"},
@@ -472,7 +821,6 @@ const WEB_GAMES=[
 {n:"Half-Life",u:"https://x8bitrain.github.io/webXash/"},
 {n:"Hordes",u:"https://hordes.io"},
 {n:"Cryzen",u:"https://cryzen.io"},
-{n:"ShipCraft.io",u:"https://shipcraft.io/"},
 {n:"Flappy 2048",u:"https://hczhcz.github.io/Flappy-2048/"},
 {n:"BFDIA 5b",u:"https://coppersalts.github.io/HTML5b/"},
 {n:"10 Minutes Till Dawn",u:"https://selenite.cc/semag/10minutestilldawn/index.html"},
@@ -481,113 +829,63 @@ const WEB_GAMES=[
 {n:"Isleward",u:"https://play.isleward.com"},
 {n:"Evades",u:"https://evades.io"},
 {n:"Space Plan",u:"https://jhollands.co.uk/spaceplan/"},
-{n:"Tanuki Sunset",u:"https://watchdocumentaries.com/wp-content/uploads/games/tanuki-sunset"},
 {n:"Temple of Boom",u:"https://temple-of-boom.github.io/file/"},
 {n:"Deepest Sword",u:"https://v6p9d9t4.ssl.hwcdn.net/html/4017918/index.html"},
-{n:"FeedVid",u:"https://v6p9d9t4.ssl.hwcdn.net/html/4941980-683813/index.html"},
 {n:"Sandboxels",u:"https://v6p9d9t4.ssl.hwcdn.net/html/5808591/index.html"},
 {n:"2D Rocket League",u:"https://v6p9d9t4.ssl.hwcdn.net/html/3325334/index.html"},
 {n:"Among Us Scratch",u:"https://turbowarp.org/523967150/fullscreen"},
 {n:"Google Baseball",u:"https://www.google.com/logos/2019/july4th19/r6/july4th19.html"},
-{n:"Dreader",u:"https://donitz.itch.io/dreader"},
-{n:"Donitz itch.io",u:"https://donitz.itch.io/"},
 {n:"N-Gon",u:"https://landgreen.github.io/sidescroller/"},
 {n:"Web Retro",u:"https://binbashbanana.github.io/webretro/"},
 {n:"GBA Emulator",u:"https://gba.js.org/"},
-{n:"Nintendo DS Emulator",u:"https://ds.44670.org/"},
-{n:"N64 Emulator",u:"https://www.neilb.net/n64wasm/"},
 {n:"DOOM Archive",u:"https://archive.org/details/doom-play"},
 {n:"FNAF Web",u:"https://wellsousaaa.github.io/Five-Nights-at-Freddys-Web/"},
 {n:"FNAF 2",u:"https://sussygamedeveloper.github.io/FNAF2/"},
 {n:"FNAF 3",u:"https://sussygamedeveloper.github.io/fnaf3/"},
 {n:"Five Nights at Winston",u:"https://g.deev.is/fnaw/"},
 {n:"Goomy Clicker 2",u:"https://idle-js-games.github.io/goomyClicker2/"},
-{n:"Idle Startup Tycoon",u:"https://www.mortgagecalculator.org/money-games/idle-startup-tycoon/"},
 {n:"Wordly",u:"https://wordly.org/"},
 {n:"Globle",u:"https://globle.org/"},
 {n:"Candy Jump",u:"https://candyjump.games235.com/"},
 {n:"Earn to Die",u:"https://games-online.io/game/EarnToDie/index.html"},
-{n:"Happy Wheels 2",u:"https://games-online.io/game/HappyWheels/"},
 {n:"Gladihoppers",u:"https://bonbang.github.io/store99/gladihoppers/index.html"},
-{n:"CSGO Parkour",u:"https://yandex.com/games/app/203069"},
-{n:"Parkour Block 3D",u:"https://html5.gamedistribution.com/1461d40bb77f48e6be72489959a1ac04/"},
+{n:"Time Shooter 2",u:"https://html5.gamedistribution.com/62a72f2da7cb4b609579a47653546e6a/"},
+{n:"Moto X3M",u:"https://html5.gamedistribution.com/rvvASMiM/5b0abd4c0faa4f5eb190a9a16d5a1b4c/index.html"},
+{n:"Basket Random",u:"https://html5.gamedistribution.com/rvvASMiM/bf1268dccb5d43e7970bb3edaa54afc8/index.html"},
+{n:"Snow Rider 3D",u:"https://html5.gamedistribution.com/rvvASMiM/3b79a8537ebc414fb4f9672a9b8c68c8/index.html"},
 {n:"Merge Fruit",u:"https://html5.gamedistribution.com/2dee9d404697435aa76111eb4015e1d5/"},
 {n:"Basketball Stars",u:"https://html5.gamedistribution.com/69d78d071f704fa183d75b4114ae40ec/"},
-{n:"Survivor.io",u:"https://html5.gamedistribution.com/rvvASMiM/f1c451e586c04b4c8cba01b0c50d9090/index.html"},
-{n:"Stickman Archero",u:"https://html5.gamedistribution.com/rvvASMiM/3f4c166817ad4fd4b5b05d9adba22fcd/index.html"},
-{n:"Gunspin",u:"https://html5.gamedistribution.com/rvvASMiM/917cce8c44c44638a8cdc2a1794b65c8/index.html"},
 {n:"Rooftop Snipers",u:"https://html5.gamedistribution.com/rvvASMiM/c3a70ae98547407a92ebedca8b79fdfa/index.html"},
-{n:"Tiny Fishing",u:"https://www.dob5.com/d/file/games/tiny-fishing/"},
-{n:"Johnny Upgrade",u:"https://lagged.com/api/play2/johnny-upgrade3/"},
-{n:"3D Dino Game",u:"https://lagged.com/api/play2/t-rex-3d2/"},
-{n:"Duck Life 1",u:"https://www.hoodamath.com/mobile/games/duck-life/game.html"},
-{n:"Duck Life 2",u:"https://www.hoodamath.com/mobile/games/duck-life-2-world-champion/game.html"},
-{n:"Duck Life 3",u:"https://www.hoodamath.com/mobile/games/duck-life-3-evolution/game.html"},
-{n:"BTD 4",u:"https://en.gameslol.net/data/bloons-td-4/index.html"},
-{n:"Learn To Fly Idle",u:"https://www.gameslol.net/data/waflash/index.php?g=635"},
-{n:"Learn to Fly 3",u:"https://www.silvergames.com/en/learn-to-fly-3/iframe"},
-{n:"Burrito Bison",u:"https://f.silvergames.com/awayfl/index.html?swf=burrito-bison.swf"},
-{n:"Interactive Buddy",u:"https://f.silvergames.com/ruffle/player.php?id=204"},
-{n:"Papa's Bakeria",u:"https://f.silvergames.com/emu/waffle/?id=5458"},
-{n:"Papa's Cupcakeria",u:"https://f.silvergames.com/emu/waffle/?id=3246"},
-{n:"Papa Louie 1",u:"https://f.silvergames.com/ruffle/player.php?id=1373"},
-{n:"Papa's Pizzeria",u:"https://f.silvergames.com/ruffle/player.php?id=1360"},
-{n:"Riddle School 2",u:"https://f.silvergames.com/ruffle/player.php?id=8564"},
-{n:"Riddle School 4",u:"https://riddle-school-4.game-files.crazygames.com/ruffle/riddleschool4.html"},
-{n:"Riddle School 5",u:"https://riddle-school-5.game-files.crazygames.com/ruffle/riddleschool5.html"},
-{n:"Riddle School 3",u:"https://riddle-school-3.game-files.crazygames.com/ruffle/riddleschool3.html"},
-{n:"Twisted Cooking Mama",u:"https://twisted-cooking-mama.game-files.crazygames.com/ruffle/twisted-cooking-mama/1/twistedcookingmama.html"},
-{n:"Papa's Scooperia",u:"https://files.crazygames.com/ruffle/papasscooperia.html"},
-{n:"Papa's Sushiria",u:"https://files.crazygames.com/ruffle/papassushiria.html"},
-{n:"Sandtrix",u:"https://files.crazygames.com/sandtrix/16/index.html"},
-{n:"Brain Test",u:"https://games.poki.com/458768/df221093-aae9-4c0d-b458-efb16ae8e3ab"},
-{n:"Brain Test 2",u:"https://games.poki.com/458768/df221093-aae9-4c0d-b458-efb16ae8e3ab"},
-{n:"Wrassling",u:"https://games.poki.com/458768/wrassling"},
+{n:"Rooftop Snipers 2",u:"https://h5cdn.github.io/s6/rooftop-snipers-2/"},
+{n:"Tunnel Rush",u:"https://5dd2e8e4-015f-11ea-ad56-9cb6d0d995f7.poki-gdn.com/5627efae-e960-407d-82a5-3da708eb4e68/index.html"},
+{n:"There Is No Game",u:"https://5dd2d607-015f-11ea-ad56-9cb6d0d995f7.poki-gdn.com/38959ae1-110b-49ab-86ae-df425fd7862a/index.html"},
+{n:"Crossy Road",u:"https://5dd2e1e3-015f-11ea-ad56-9cb6d0d995f7.poki-gdn.com/169dc11d-e718-4b36-9e60-d5ed5bc07a31/index.html"},
 {n:"G-Switch",u:"https://5dd24442-015f-11ea-ad56-9cb6d0d995f7.poki-gdn.com/4f2c69b4-3edc-4cd7-a078-efd3d1ea9fb5/index.html"},
-{n:"G-Switch 2",u:"https://5dd27095-015f-11ea-ad56-9cb6d0d995f7.poki-gdn.com/e0e70ee4-fdd4-4de8-931d-fde7d1cb408b/index.html"},
-{n:"G-Switch 3",u:"https://5dd2b395-015f-11ea-ad56-9cb6d0d995f7.poki-gdn.com/120fdec6-7eeb-470f-a43c-9bcdace0dacb/index.html"},
-{n:"Tunnel Rush 2",u:"https://a7e6d137-c3c1-46e6-a3db-04c2d33c98a8.poki-gdn.com/71e6bddd-9b0e-4621-a11a-9503086f69d5/index.html"},
-{n:"Rainbow Obby",u:"https://785a4295-96c4-43e5-b237-fb07fc3ef44d.poki-gdn.com/f1d39f75-7a25-41de-86cf-ba00804737b5/index.html"},
-{n:"Sugar Sugar",u:"https://66564262-37c6-4095-a731-535342e4bbe4.poki-gdn.com/5bd6e8c6-381d-4de5-9823-96662d29afaf/index.html"},
-{n:"Online Soccer Manager",u:"https://www.onlinesoccermanager.com/"},
-{n:"Pizza Tower",u:"https://gamaverse.com/c/e/g/pizza-tower-1678640389/index.html"},
-{n:"Masked IO",u:"https://unblocked-games.s3.amazonaws.com/games/masked-io/index.html"},
-{n:"Basketball Legends",u:"https://www.basketballlegends.fun/gamedata/basketball-legends-2020"},
-{n:"Super Mario 63",u:"https://www.numuki.com/gameframe/super-mario-63"},
-{n:"Rainbow Tower",u:"https://www.mathplayground.com/mobile_rainbow_tower/index.html"},
-{n:"Red Ball 1",u:"https://www.algebrashelper.com/redball"},
-{n:"Red Ball 2",u:"https://www.algebrashelper.com/redball-2"},
-{n:"Red Ball 4",u:"https://www.algebrashelper.com/redball-4"},
-{n:"OvO",u:"https://8rlfg0ch3417et18dp8lvps6uo7c3b2c-a-sites-opensocial.googleusercontent.com/gadgets/ifr?url=https://427396048-642845047394716217.preview.editmysite.com/uploads/b/139890129-761103484729797659/files/ovo.xml"},
-{n:"Cat Ninja",u:"https://4iapq88o5f3gc1dij3it0mp5jojnm3jr-a-sites-opensocial.googleusercontent.com/gadgets/ifr?url=https://s3.amazonaws.com/production-assetsbucket-8ljvyr1xczmb/1ee20621-61bc-4ec8-a8ec-5e839c2e6edc%252Fcat-ninja.xml"},
-{n:"3 Slices",u:"https://images-opensocial.googleusercontent.com/gadgets/ifr?url=https://s3.amazonaws.com/production-assetsbucket-8ljvyr1xczmb/1ee20621-61bc-4ec8-a8ec-5e839c2e6edc%2F3-slices.xml"},
-{n:"Pixel Shooter",u:"https://94bfktj403i6m18as4vkvtreqd0ohci4-a-sites-opensocial.googleusercontent.com/gadgets/ifr?url=https://274019683-173520394482650759.preview.editmysite.com/uploads/b/139890129-131715539788281629/files/ps.xml"},
-{n:"Thelast Royale",u:"https://thelast.io"},
-{n:"Cubes 2048",u:"https://www.crazygames.com/game/cubes-2048-io"},
-{n:"Bullet Force",u:"https://www.crazygames.com/game/bullet-force-multiplayer"},
-{n:"Haunted School",u:"https://games.crazygames.com/en_US/haunted-school---horror-game/index.html"},
-{n:"Madalin Multiplayer",u:"https://games.crazygames.com/en_US/madalin-cars-multiplayer/index.html"},
-{n:"Stumble Guys Clone",u:"https://stumble-guys.io/stumble-guys.embed"},
-{n:"Connections Unlimited",u:"https://1games.io/game/connections-game/"},
-{n:"Wordle Unlimited Alt",u:"https://wordleunlimited.org/"}
+{n:"BuildNow.GG",u:"https://games.crazygames.com/en_US/buildnow-gg/index.html"},
+{n:"Snowball.io",u:"https://games.crazygames.com/en_US/snowball-io/index.html"},
+{n:"Amazon Luna",u:"https://luna.amazon.com/"},
+{n:"Steam Store",u:"https://store.steampowered.com/"}
 ];
-
 
 function renderGames(el){
   let q='';
   el.innerHTML=`<div class="mz" style="height:100%">
     <div class="mz-top"><h2>Games</h2>
       <input class="mz-q" placeholder="Search games…" autocomplete="off">
-      <button class="btn pri mz-go">${ico('search',15)}</button>
+      <button type="button" class="btn pri mz-go">${ico('search',15)}</button>
     </div>
-    <p style="padding:0 14px 6px;font-size:.72rem;opacity:.5">Opens through proxy · some sites may block embeds</p>
+    <p style="padding:0 14px 6px;font-size:.72rem;opacity:.5">Tap a game → opens in Browser (proxy)</p>
     <div class="mz-body" style="padding:8px 12px 16px"><div class="gg" id="ggrid"></div></div>
   </div>`;
   const grid=$('#ggrid',el),inp=$('.mz-q',el);
   const colors=['#ef4444','#f59e0b','#10b981','#3b82f6','#8b5cf6','#ec4899','#14b8a6','#f97316'];
-  const openGame=u=>{
-    window.VMOpenUrl=u;
-    openWin('browser');
+  const openGame=(u)=>{
+    try{
+      window.VMOpenUrl=u;
+      openWin('browser');
+    }catch(err){
+      toast('Could not open: '+err.message);
+    }
   };
   const paint=()=>{
     const s=q.trim().toLowerCase();
@@ -596,21 +894,24 @@ function renderGames(el){
     grid.innerHTML=list.map((g,i)=>{
       const c=colors[i%colors.length];
       const letter=(g.n.replace(/[^a-zA-Z0-9]/g,'')[0]||'?').toUpperCase();
-      return `<div class="game" data-u="${g.u.replace(/"/g,'&quot;')}" title="${g.n.replace(/"/g,'&quot;')}">
-        <div class="cover" style="background:linear-gradient(145deg,${c}cc,#111)">${letter}</div>
-        <div class="meta"><b>${g.n.replace(/</g,'')}</b><small>Play</small></div>
-      </div>`;
+      const name=g.n.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+      return `<button type="button" class="game" data-i="${i}" style="text-align:left;width:100%">
+        <div class="cover" style="background:linear-gradient(145deg,${c}cc,#111);color:#fff;font-size:1.4rem;font-weight:700">${letter}</div>
+        <div class="meta"><b>${name}</b><small>Play</small></div>
+      </button>`;
     }).join('');
   };
   grid.onclick=e=>{
     const card=e.target.closest('.game');
     if(!card)return;
-    openGame(card.dataset.u);
+    const i=+card.dataset.i;
+    const g=(!q.trim()?WEB_GAMES:WEB_GAMES.filter(x=>x.n.toLowerCase().includes(q.trim().toLowerCase())))[i];
+    if(g)openGame(g.u);
   };
   const search=()=>{q=inp.value;paint()};
   $('.mz-go',el).onclick=search;
+  inp.addEventListener('input',search);
   inp.addEventListener('keydown',e=>{if(e.key==='Enter')search()});
-  inp.addEventListener('input',()=>{q=inp.value;paint()});
   paint();
   return()=>{};
 }
@@ -636,18 +937,14 @@ function renderBrowser(el){
   const btnBack=$('.b-back',el),btnFwd=$('.b-fwd',el),btnReload=$('.b-reload',el),btnHome=$('.b-home',el);
   const history=[]; let hi=-1;
   const setStatus=(html,show=true)=>{status.innerHTML=html;status.style.display=show?'grid':'none'};
-  const updateNav=()=>{
-    btnBack.disabled=hi<=0;
-    btnFwd.disabled=hi<0||hi>=history.length-1;
-  };
-  const looksLikeUrl=(s)=>{
+  const updateNav=()=>{btnBack.disabled=hi<=0;btnFwd.disabled=hi<0||hi>=history.length-1};
+  const looksLikeUrl=s=>{
     if(/^https?:\/\//i.test(s))return true;
     if(/^[a-z0-9.-]+\.[a-z]{2,}([/:?#].*)?$/i.test(s))return true;
     return false;
   };
-  const normalizeInput=(raw)=>{
-    const s=(raw||'').trim();
-    if(!s)return '';
+  const normalizeInput=raw=>{
+    const s=(raw||'').trim();if(!s)return '';
     if(looksLikeUrl(s))return /^https?:\/\//i.test(s)?s:'https://'+s;
     return 'https://duckduckgo.com/?q='+encodeURIComponent(s);
   };
@@ -661,16 +958,10 @@ function renderBrowser(el){
       frame.onerror=()=>setStatus('<div><b>Failed to load</b><br><small style="opacity:.7">Try another search or site</small></div>');
       frame.src=proxied;
       setTimeout(()=>setStatus('',false),10000);
-      if(push){
-        history.splice(hi+1);
-        history.push(u);
-        hi=history.length-1;
-      }
-      // show friendly text in address bar
+      if(push){history.splice(hi+1);history.push(u);hi=history.length-1}
       try{
         const parsed=new URL(u);
-        if(parsed.hostname.includes('duckduckgo')&&parsed.searchParams.get('q'))
-          addr.value=parsed.searchParams.get('q');
+        if(parsed.hostname.includes('duckduckgo')&&parsed.searchParams.get('q'))addr.value=parsed.searchParams.get('q');
         else addr.value=u;
       }catch{addr.value=u}
       updateNav();
@@ -678,25 +969,18 @@ function renderBrowser(el){
       setStatus(`<div><b>Proxy error</b><br><small style="opacity:.7">${String(err.message||err)}</small></div>`);
     }
   };
-  const go=()=>{
-    const u=normalizeInput(addr.value);
-    if(!u){toast('Type a search or URL');return}
-    navigate(u,{push:true});
-  };
+  const go=()=>{const u=normalizeInput(addr.value);if(!u){toast('Type a search or URL');return}navigate(u,{push:true})};
   $('.go',el).onclick=go;
   addr.addEventListener('keydown',e=>{if(e.key==='Enter')go()});
   btnBack.onclick=()=>{if(hi>0){hi--;navigate(history[hi],{push:false})}};
   btnFwd.onclick=()=>{if(hi<history.length-1){hi++;navigate(history[hi],{push:false})}};
   btnReload.onclick=()=>{if(hi>=0)navigate(history[hi],{push:false});else go()};
-  btnHome.onclick=()=>{
-    addr.value='';
-    navigate('https://duckduckgo.com/',{push:true});
-  };
+  btnHome.onclick=()=>{addr.value='';navigate('https://duckduckgo.com/',{push:true})};
   updateNav();
   initProxy().then(()=>setStatus('<div><b>Proxy ready</b><br><small style="opacity:.65">Search or type a URL, then Go</small></div>'))
     .catch(err=>setStatus(`<div><b>Proxy not ready</b><br><small style="opacity:.7">${String(err.message||err)}</small></div>`));
+  if(window.VMOpenUrl){const u=window.VMOpenUrl;window.VMOpenUrl=null;navigate(u,{push:true})}
 }
-
 
 function renderAI(el){
   el.innerHTML=`<div class="gpt">
@@ -714,7 +998,7 @@ function renderAI(el){
     logEl.appendChild(row);
     logEl.scrollTop=logEl.scrollHeight;
   };
-  form.onsubmit=async(e)=>{
+  form.onsubmit=async e=>{
     e.preventDefault();
     const q=inp.value.trim();if(!q)return;
     inp.value='';
@@ -744,18 +1028,33 @@ function renderSettings(el){
   el.innerHTML=`<div class="set"><div class="sec"><h4>Appearance</h4>
     <div class="row col"><span>Theme</span><div class="themes">${Object.keys(themes).map(n=>`<button class="th ${n===state.theme?'on':''}" data-v="${n}"><i class="sw" style="background:${themes[n][0]}"></i>${n}</button>`).join('')}</div></div>
   </div>
+  <div class="sec"><h4>Media</h4>
+    <div class="row"><span>Fuente de películas</span><input class="tf src" value="${movieBase()}"></div>
+    <div class="row"><span>Música</span><span style="opacity:.55">JioSaavn 320k</span></div>
+    <div class="row"><span>Biblioteca música</span><button class="btn dl" id="clrM">Borrar</button></div>
+    <div class="row"><span>Lista películas</span><button class="btn dl" id="clrV">Borrar</button></div>
+  </div>
   <div class="sec"><h4>System</h4>
     <div class="row"><span>Device</span><span style="opacity:.55">VM Desktop</span></div>
     <div class="row"><span>Proxy</span><span style="opacity:.55">Ultraviolet + Bare</span></div>
   </div></div>`;
   el.querySelectorAll('.th').forEach(b=>b.onclick=()=>{applyTheme(b.dataset.v);$$('.th',el).forEach(x=>x.classList.toggle('on',x===b))});
+  $('.src',el).onchange=e=>{
+    let v=e.target.value.trim().replace(/\/+$/,'');
+    if(v&&!/^https?:\/\//i.test(v))v='https://'+v;
+    localStorage.setItem(SKEY,v||'https://www.1flex.me');
+    e.target.value=v||'https://www.1flex.me';
+    toast('Fuente guardada');
+  };
+  $('#clrM',el).onclick=()=>{localStorage.removeItem('vm_music_lib');toast('Biblioteca de música borrada')};
+  $('#clrV',el).onclick=()=>{localStorage.removeItem('vm_movie_lib');toast('Lista de películas borrada')};
 }
 const apps={
-  movies:{name:'Movies',w:820,h:540,render:renderCatalog},
-  games:{name:'Games',w:900,h:600,render:renderGames},
-  music:{name:'Music',w:700,h:500,render:renderMusic},
+  movies:{name:'Movies',w:900,h:600,render:renderCatalog},
+  games:{name:'Games',w:900,h:620,render:renderGames},
+  music:{name:'Music',w:720,h:560,render:renderMusic},
   browser:{name:'Browser',w:900,h:560,render:renderBrowser},
-  settings:{name:'Settings',w:560,h:420,render:renderSettings},ai:{name:'Chat',w:520,h:560,render:renderAI}
+  settings:{name:'Settings',w:560,h:500,render:renderSettings},ai:{name:'Chat',w:520,h:560,render:renderAI}
 };
 const openWins={};let zTop=100;
 function raise(w){w.style.zIndex=++zTop}
@@ -771,7 +1070,7 @@ function openWin(id){
   }else{
     w.style.position='fixed';
     w.style.width=Math.min(app.w,innerWidth*.94)+'px';
-    w.style.height=Math.min(app.h,innerHeight*.75)+'px';
+    w.style.height=Math.min(app.h,innerHeight*.78)+'px';
     w.style.left=(40+(n%5)*26)+'px';
     w.style.top=(50+(n%5)*22)+'px';
     w.style.zIndex='5000';
@@ -789,7 +1088,7 @@ function openWin(id){
   openWins[id]=w;raise(w);
   const x=$('.x',w),fs=$('.fs',w),bar=$('.bar',w);
   let isFs=false;
-  const applyFs=async(on)=>{
+  const applyFs=async on=>{
     isFs=!!on;
     if(isFs){
       w.dataset.prev=JSON.stringify({l:w.style.left,t:w.style.top,w:w.style.width,h:w.style.height,r:w.style.borderRadius});
@@ -810,9 +1109,7 @@ function openWin(id){
     }
   };
   fs.onclick=e=>{e.stopPropagation();applyFs(!isFs)};
-  document.addEventListener('fullscreenchange',()=>{
-    if(!document.fullscreenElement&&isFs){isFs=false;fs.innerHTML=ico('expand',14)}
-  });
+  document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&isFs){isFs=false;fs.innerHTML=ico('expand',14)}});
   x.onclick=e=>{e.stopPropagation();closeWin(id)};
   let drag=null;
   bar.addEventListener('pointerdown',e=>{if(mobile||isFs||e.target.closest('.x')||e.target.closest('.fs'))return;drag={dx:e.clientX-w.offsetLeft,dy:e.clientY-w.offsetTop};bar.setPointerCapture(e.pointerId);raise(w)});
