@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
@@ -582,12 +582,21 @@ async function getRecommendedMusic(){
 async function getMusicUrlTuneFree(track) {
   if (track.previewUrl) return track.previewUrl;
   const base = 'https://music-dl.sayqz.com';
+  // Endpoint correcto de TuneHub para obtener URL directa de 320k
   try {
-    const url = `${base}/api/?type=url&source=netease&id=${track.id}&br=320k`;
+    const url = `${base}/api/?type=apiSongUrlV1&id=${encodeURIComponent(track.id)}&level=exhigh&cookie=MUSIC_U=aadead`;
     const res = await fetch(url);
     if (res.redirected) return res.url;
     const data = await res.json();
-    if (data.url) return data.url;
+    if (data && data.data && data.data[0] && data.data[0].url) return data.data[0].url;
+  } catch (e) {}
+  // Fallback: type=url
+  try {
+    const url2 = `${base}/api/?type=url&source=netease&id=${encodeURIComponent(track.id)}&br=320k`;
+    const res2 = await fetch(url2);
+    if (res2.redirected) return res2.url;
+    const data2 = await res2.json();
+    if (data2.url) return data2.url;
   } catch (e) {}
   return null;
 }
@@ -598,6 +607,7 @@ function renderMusic(el){
   let searchResults = [], recResults = [], recBusy = false;
   const audio = new Audio();
   audio.preload = 'auto';
+  audio.playbackRate = 1.0;
 
   el.innerHTML = `<div class="mz" style="height:100%">
     <div class="mz-top"><h2>Music</h2>
@@ -708,6 +718,7 @@ function renderMusic(el){
     cur = item; idx = list.findIndex(x => x.id === item.id);
     try { audio.pause(); } catch {}
     audio.src = url;
+    audio.playbackRate = 1.0;
     try { audio.load(); } catch {}
     const resetToStart = () => { try { audio.currentTime = 0; } catch {} };
     resetToStart();
@@ -923,6 +934,7 @@ function renderCatalog(el) {
     };
 
     $('.play-full', el).onclick = () => {
+      // Sin sandbox para permitir que vidy.st ejecute su player
       const url = `https://vidy.st/movie/${data.id}?color=FF0000&overlay=true`;
       el.innerHTML = `<div class="player">
         <div class="player-top">
@@ -930,7 +942,7 @@ function renderCatalog(el) {
           <b>${data.title}</b>
         </div>
         <div class="vwrap">
-          <iframe src="${url}" allowfullscreen allow="autoplay; fullscreen" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-presentation allow-downloads"></iframe>
+          <iframe src="${url}" allowfullscreen allow="autoplay; fullscreen; encrypted-media; picture-in-picture" referrerpolicy="origin"></iframe>
         </div>
       </div>`;
       $('.back', el).onclick = () => {
